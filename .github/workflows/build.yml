@@ -25,6 +25,11 @@ jobs:
           export ANDROID_HOME=$HOME/android-sdk
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 
+          mkdir -p app/src/main/java/com/onlyalert/safety
+          [ -f MainActivity.kt ] && cp MainActivity.kt app/src/main/java/com/onlyalert/safety/MainActivity.kt
+          [ -f OnlyAlertForegroundService.kt ] && cp OnlyAlertForegroundService.kt app/src/main/java/com/onlyalert/safety/OnlyAlertForegroundService.kt
+          [ -f BootReceiver.kt ] && cp BootReceiver.kt app/src/main/java/com/onlyalert/safety/BootReceiver.kt
+
           mkdir -p $ANDROID_HOME/cmdline-tools
           curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
           unzip -q cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
@@ -44,3 +49,4 @@ jobs:
         with:
           name: OnlyAlert-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          
