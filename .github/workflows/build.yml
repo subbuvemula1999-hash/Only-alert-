@@ -18,16 +18,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build Debug APK
         run: |
-          chmod +x gradlew || gradle wrapper --gradle-version 8.4 --distribution-type all
-          ./gradlew assembleDebug --stacktrace
+          set -e
+          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          export ANDROID_HOME=$HOME/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: OnlyAlert-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p $ANDROID_HOME/cmdline-tools
+          curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
+          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type all
+          fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+          
