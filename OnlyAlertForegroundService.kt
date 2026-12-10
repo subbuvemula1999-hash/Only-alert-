@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -35,28 +36,34 @@ class OnlyAlertForegroundService : Service(), SensorEventListener {
 
     private fun startForegroundNotification() {
         val channelId = "only_alert_channel"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(
-                channelId,
-                "Only Alert Protection",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
-        }
-        val notif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, channelId)
-                .setContentTitle("Only Alert Active")
-                .setContentText("Shake-to-SOS protection is running")
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .build()
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-                .setContentTitle("Only Alert Active")
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .build()
-        }
-        startForeground(1, notif)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val ch = NotificationChannel(
+                    channelId,
+                    "Only Alert Protection",
+                    NotificationManager.IMPORTANCE_LOW
+                )
+                getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
+            }
+            val notif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(this, channelId)
+                    .setContentTitle("Only Alert Active")
+                    .setContentText("Shake-to-SOS protection is running")
+                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                    .build()
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(this)
+                    .setContentTitle("Only Alert Active")
+                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                    .build()
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(1, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(1, notif)
+            }
+        } catch (_: Exception) {}
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
