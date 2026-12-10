@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#140814" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" id="dynamicManifestLink" href="./manifest.json" />
   <title>Only Alert - Safety Application</title>
   <style>
     :root {
@@ -14,17 +11,15 @@
       --bg-card: #210c21;
       --bg-card-2: #2b102b;
       --accent: #f43f75;
-      --accent-dark: #be185d;
       --text-main: #ffffff;
       --text-muted: #c4b5c6;
       --border: rgba(244, 63, 117, 0.22);
-      --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg-main); color: var(--text-main); padding-bottom: 84px; min-height: 100vh; }
 
     header {
-      background: rgba(24, 9, 24, 0.95); backdrop-filter: blur(8px);
+      background: rgba(24, 9, 24, 0.95);
       padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
       position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border);
     }
@@ -33,12 +28,7 @@
       width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #fb7185, #e11d48);
       display: flex; align-items: center; justify-content: center; font-size: 15px;
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-    .top-controls { display: flex; align-items: center; gap: 8px; }
-    .lang-select {
-      background: var(--bg-card-2); color: #fff; border: 1px solid var(--border);
-      padding: 5px 8px; border-radius: 14px; font-size: 12px; font-weight: 600; outline: none;
-    }
+    .brand h1 { font-size: 18px; font-weight: 800; }
     .safe-pill {
       background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
       padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -69,6 +59,22 @@
     .sos-label { font-size: 28px; font-weight: 900; letter-spacing: 1px; }
     .sos-state { font-size: 11px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
 
+    .siren-options-box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 10px 12px; margin: 10px 0; text-align: left;
+    }
+    .siren-opt-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+    }
+    .siren-opt-row:last-child { border-bottom: none; }
+    .opt-badge {
+      padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800;
+      border: none; cursor: pointer; color: #fff;
+    }
+    .opt-on { background: #10b981; }
+    .opt-off { background: #475569; }
+
     .loc-strip {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between;
@@ -80,15 +86,14 @@
       border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between;
       align-items: center; font-size: 12px; margin-top: 8px;
     }
-    .voice-strip.listening { background: rgba(225, 29, 72, 0.18); border-color: #fb7185; }
     .vt-toggle {
       background: var(--accent); color: #fff; border: none; padding: 5px 12px;
       border-radius: 14px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    .alert-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .alert-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .a-btn {
-      padding: 10px 6px; border: none; border-radius: 12px; font-size: 12px; font-weight: 700;
+      padding: 10px 8px; border: none; border-radius: 12px; font-size: 12px; font-weight: 700;
       color: #fff; cursor: pointer;
     }
     .btn-wa { background: #16a34a; }
@@ -106,7 +111,7 @@
     .checkin-btn {
       padding: 13px 10px; border-radius: 14px; border: 1px solid var(--border);
       font-size: 13px; font-weight: 800; cursor: pointer; display: flex;
-      align-items: center; justify-content: center; gap: 6px; color: #fff;
+      align-items: center; justify-content: center; gap: 6px;
     }
     .btn-safe-daily { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
     .btn-way-daily { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
@@ -130,7 +135,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .f-card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 12px; text-align: center; cursor: pointer; transition: background 0.12s;
+      padding: 14px 12px; text-align: center; cursor: pointer;
     }
     .f-card:active { background: var(--bg-card-2); }
     .f-icon { font-size: 24px; margin-bottom: 6px; }
@@ -146,11 +151,10 @@
       background: none; border: none; color: var(--text-muted); font-size: 11px; font-weight: 700;
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .nav-item.active { color: var(--accent); }
     .nav-item span.ico { font-size: 18px; }
 
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 250;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 250;
       align-items: center; justify-content: center; padding: 16px;
     }
     .modal.open { display: flex; }
@@ -162,32 +166,16 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { font-size: 16px; font-weight: 800; }
     .x-btn {
-      background: rgba(255,255,255,0.1); color: #fff; border: none; width: 30px; height: 30px;
+      background: rgba(255,255,255,0.12); color: #fff; border: none; width: 32px; height: 32px;
       border-radius: 50%; font-weight: bold; cursor: pointer;
     }
-    input, textarea {
+    input, textarea, select {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
       background: #140714; color: #fff; margin-bottom: 10px; font-size: 14px; outline: none;
     }
     .primary-btn {
       width: 100%; padding: 12px; border: none; border-radius: 10px;
       background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; font-weight: 800; cursor: pointer;
-    }
-    .guide-list { list-style: none; font-size: 13px; line-height: 1.55; color: #f3e8ff; }
-    .guide-list li { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-
-    @keyframes movieSirenFlash {
-      0%, 49% { border-color: rgba(239, 68, 68, 0.65); }
-      50%, 100% { border-color: rgba(59, 130, 246, 0.65); }
-    }
-    body.siren-movie-flash::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 180;
-      border: 3px solid rgba(239, 68, 68, 0.5);
-      animation: movieSirenFlash 0.6s infinite;
     }
 
     #strobeOverlay { display: none; position: fixed; inset: 0; z-index: 999; background: #fff; align-items: center; justify-content: center; }
@@ -212,190 +200,218 @@
       display: none; position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
       background: #065f46; color: #fff; padding: 11px 16px; border-radius: 12px;
       font-size: 12px; font-weight: 700; z-index: 1200; text-align: center; max-width: 92%;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
-
-    #splashScreen {
-      display: none;
-      position: fixed; inset: 0; z-index: 2000;
-      background: radial-gradient(circle at center, #381036, #120612);
-      flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; transition: opacity 0.4s ease;
-    }
-    #splashScreen.hide { display: none; opacity: 0; pointer-events: none; }
-    .splash-logo {
-      width: 84px; height: 84px; border-radius: 22px;
-      background: linear-gradient(135deg, #fb7185, #e11d48);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 44px; box-shadow: 0 0 36px rgba(244, 63, 117, 0.6);
-      margin-bottom: 16px;
-    }
-    .splash-title { font-size: 30px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
-    .splash-sub { font-size: 16px; font-weight: 700; color: #fbcfe8; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div id="splashScreen" style="display:none;" onclick="hideSplash()">
-    <div class="splash-logo">🛡️</div>
-    <div class="splash-title">Only Alert</div>
-    <div class="splash-sub">ఓన్లీ అలర్ట్</div>
-  </div>
 
   <header>
     <div class="brand">
       <div class="brand-shield">🛡️</div>
       <h1>Only Alert</h1>
     </div>
-    <div class="top-controls">
-      <select class="lang-select" id="langSelect" onchange="applyLang(this.value, true)">
-        <option value="te">తెలుగు (Telugu)</option>
-        <option value="en">English</option>
-        <option value="hi">हिन्दी (Hindi)</option>
-        <option value="ta">தமிழ் (Tamil)</option>
-        <option value="kn">ಕನ್ನಡ (Kannada)</option>
-        <option value="ml">മലയാളം (Malayalam)</option>
-        <option value="mr">मराठी (Marathi)</option>
-        <option value="bn">বাংলা (Bengali)</option>
-        <option value="gu">ગુજરાતી (Gujarati)</option>
-        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-        <option value="or">ଓଡ଼ିଆ (Odia)</option>
-        <option value="ur">اردو (Urdu)</option>
-      </select>
-      <button class="safe-pill" onclick="sendSafeCheckin()">✓ నేను సేఫ్</button>
-    </div>
+    <button class="safe-pill" type="button" onclick="sendSafeCheckin()">✓ నేను సేఫ్</button>
   </header>
 
   <div class="container" id="homeView">
     <div class="sos-hero">
-      <div class="sos-sub" id="heroSub">అత్యవసరమైతే SOS నొక్కండి — సైరన్ & లొకేషన్ అలర్ట్</div>
-      <button class="sos-ring-btn" id="sosBtn" onclick="toggleSiren()">
+      <div class="sos-sub">అత్యవసరమైతే SOS నొక్కండి — సైరన్ & లొకేషన్ అలర్ట్</div>
+      <button class="sos-ring-btn" id="sosBtn" type="button" onclick="toggleSiren(true)">
         <span class="sos-label">SOS</span>
         <span class="sos-state" id="sirenState">SIREN OFF</span>
       </button>
-      <div style="margin-bottom:8px;">
-        <button type="button" onclick="toggleSilentSirenMode()" style="background:rgba(255,255,255,0.08); color:#fbcfe8; border:1px solid rgba(255,255,255,0.16); padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer;">🔇 సైలెంట్ సైరన్ సౌండ్</button>
+
+      <!-- Siren & Background & Auto SMS Options -->
+      <div class="siren-options-box">
+        <div class="siren-opt-row">
+          <span>🚨 యాప్ ఓపెన్ చేసినప్పుడు సైరన్</span>
+          <button type="button" class="opt-badge opt-off" id="autoOpenBtn" onclick="toggleSetting('autoOpenSiren', 'autoOpenBtn')">OFF</button>
+        </div>
+        <div class="siren-opt-row">
+          <span>🔒 యాప్ క్లోజ్ చేసినా సైరన్ (Background)</span>
+          <button type="button" class="opt-badge opt-off" id="keepCloseBtn" onclick="toggleSetting('keepSirenOnClose', 'keepCloseBtn')">OFF</button>
+        </div>
+        <div class="siren-opt-row">
+          <span>📩 సైరన్ ఆన్ అయినప్పుడు అందరికీ SMS</span>
+          <button type="button" class="opt-badge opt-on" id="autoSmsBtn" onclick="toggleSetting('autoSmsOnSiren', 'autoSmsBtn')">ON</button>
+        </div>
+        <div class="siren-opt-row">
+          <span>🔇 సైలెంట్ సైరన్ సౌండ్</span>
+          <button type="button" class="opt-badge opt-off" id="silentBtn" onclick="toggleSilentSirenMode()">OFF</button>
+        </div>
       </div>
 
-      <div class="alert-row" style="grid-template-columns: repeat(2, 1fr);">
-        <button class="a-btn btn-wa" onclick="sendAlert('wa')">💬 WhatsApp</button>
-        <button class="a-btn btn-sms" onclick="sendAlert('sms')">📩 SMS All</button>
-        <button class="a-btn btn-pol" onclick="callPolice()">🚓 Call 100 / 112</button>
-        <button class="a-btn" style="background:#0284c7;" onclick="openModal('quickCallModal')">📞 క్విక్ కాల్ / డైల్</button>
-        <button class="a-btn" style="background:#9333ea;" onclick="sendSosAllInstant()">⚡ Instant SOS All</button>
+      <div class="alert-row">
+        <button type="button" class="a-btn btn-sms" style="grid-column:span 2;" onclick="sendAlert('sms')">📩 అందరికీ లొకేషన్ SMS పంపండి</button>
+        <button type="button" class="a-btn btn-wa" onclick="sendAlert('wa')">💬 WhatsApp</button>
+        <button type="button" class="a-btn btn-pol" onclick="callPolice()">🚓 Call 100 / 112</button>
+        <button type="button" class="a-btn" style="background:#0284c7;" onclick="openModal('quickCallModal')">📞 క్విక్ కాల్</button>
+        <button type="button" class="a-btn" style="background:#9333ea;" onclick="sendSosAllInstant()">⚡ Instant SOS All</button>
       </div>
 
       <div class="loc-strip" onclick="refreshLocation()">
-        <span id="locStatus">📍 లైవ్ లొకేషన్: తీసుకుంటోంది...</span>
+        <span id="locStatus">📍 లైవ్ లొకేషన్: Refresh నొక్కండి</span>
         <b>Refresh</b>
       </div>
 
-      <div class="voice-strip" id="voiceBar">
+      <div class="voice-strip">
         <span id="voiceStatus">🎤 "Help me" వాయిస్ ట్రిగ్గర్: OFF</span>
-        <button class="vt-toggle" id="voiceBtn" onclick="toggleVoiceTrigger()">ON</button>
+        <button type="button" class="vt-toggle" id="voiceBtn" onclick="toggleVoiceTrigger()">ON</button>
       </div>
     </div>
 
     <div class="sec-head">
-      <h2 id="secCheckin">డైలీ చెక్-ఇన్ (Daily Status)</h2>
+      <h2>డైలీ చెక్-ఇన్ (Daily Status)</h2>
     </div>
     <div class="checkin-grid">
-      <button class="checkin-btn btn-safe-daily" onclick="sendDailyStatus('I am Safe ✅ (నేను క్షేమంగా ఉన్నాను)')">✅ I'm Safe</button>
-      <button class="checkin-btn btn-way-daily" onclick="sendDailyStatus('On The Way 🚶 (బయలుదేరాను)')">🚶 On The Way</button>
+      <button type="button" class="checkin-btn btn-safe-daily" onclick="sendDailyStatus('I am Safe ✅ (నేను క్షేమంగా ఉన్నాను)')">✅ I'm Safe</button>
+      <button type="button" class="checkin-btn btn-way-daily" onclick="sendDailyStatus('On The Way 🚶 (బయలుదేరాను)')">🚶 On The Way</button>
     </div>
 
     <div class="sec-head">
-      <h2 id="secContacts">ఎమర్జెన్సీ కాంటాక్ట్స్</h2>
-      <button class="sec-link" onclick="openModal('contactModal')">+ Add / Edit</button>
+      <h2>ఎమర్జెన్సీ కాంటాక్ట్స్</h2>
+      <button type="button" class="sec-link" onclick="openModal('contactModal')">+ Add / Edit</button>
     </div>
     <div class="contacts-card">
       <div class="contacts-list" id="contactsList"></div>
     </div>
 
     <div class="sec-head">
-      <h2 id="secTools">సేఫ్టీ & డైలీ టూల్స్</h2>
-      <button class="sec-link" onclick="openModal('featureGuideModal')">ఫీచర్ గైడ్</button>
+      <h2>సేఫ్టీ & డైలీ టూల్స్</h2>
     </div>
     <div class="grid-2">
       <div class="f-card" onclick="openModal('fakeCallModal')">
         <div class="f-icon">📞</div>
-        <div class="f-title" id="fcTitle">ఫేక్ కాల్</div>
-        <div class="f-desc" id="fcDesc">పేరు & రింగ్‌టోన్ సెట్ చేయండి</div>
+        <div class="f-title">ఫేక్ కాల్</div>
+        <div class="f-desc">పేరు సెట్ చేయండి</div>
       </div>
       <div class="f-card" onclick="startStrobe()">
         <div class="f-icon">🔦</div>
-        <div class="f-title" id="stTitle">స్క్రీన్ ఫ్లాష్</div>
-        <div class="f-desc" id="stDesc">చీకటి / సిగ్నల్ కోసం</div>
-      </div>
-      <div class="f-card" onclick="openModal('voiceModal')">
-        <div class="f-icon">🎙️</div>
-        <div class="f-title" id="vrTitle">వాయిస్ రికార్డ్</div>
-        <div class="f-desc" id="vrDesc">ఆడియో రికార్డర్</div>
-      </div>
-      <div class="f-card" onclick="openModal('photoModal')">
-        <div class="f-icon">📷</div>
-        <div class="f-title" id="phTitle">ఫోటో తీయండి</div>
-        <div class="f-desc" id="phDesc">కెమెరా / ఎవిడెన్స్ ఫోటో</div>
+        <div class="f-title">స్క్రీన్ ఫ్లాష్</div>
+        <div class="f-desc">చీకటి / సిగ్నల్ కోసం</div>
       </div>
       <div class="f-card" onclick="openModal('timerModal')">
         <div class="f-icon">⏱️</div>
-        <div class="f-title" id="tmTitle">సేఫ్టీ టైమర్</div>
+        <div class="f-title">సేఫ్టీ టైమర్</div>
         <div class="f-desc" id="timerSub">టైమర్ సెట్ చేయండి</div>
       </div>
       <div class="f-card" onclick="openModal('cabModal')">
         <div class="f-icon">🚕</div>
-        <div class="f-title" id="cbTitle">క్యాబ్ / ఆటో నంబర్</div>
-        <div class="f-desc" id="cabSub">వెహికల్ వివరాలు సేవ్ చేయండి</div>
-      </div>
-      <div class="f-card" onclick="openModal('medicalModal')">
-        <div class="f-icon">🏥</div>
-        <div class="f-title" id="mdTitle">మెడికల్ కార్డ్</div>
-        <div class="f-desc" id="mdDesc">బ్లడ్ గ్రూప్ & అలర్జీలు</div>
+        <div class="f-title">క్యాబ్ / ఆటో నంబర్</div>
+        <div class="f-desc" id="cabSub">వెహికల్ నంబర్ సేవ్ చేయండి</div>
       </div>
       <div class="f-card" onclick="openModal('customMsgModal')">
         <div class="f-icon">✉️</div>
-        <div class="f-title" id="cmTitle">స్వంత SOS మెసేజ్</div>
-        <div class="f-desc" id="cmDesc">మీ సొంత అలర్ట్ మెసేజ్</div>
+        <div class="f-title">స్వంత SOS మెసేజ్</div>
+        <div class="f-desc">మీ సొంత అలర్ట్ మెసేజ్</div>
       </div>
-      <div class="f-card" onclick="openSingleLiveLocModal()" style="border-color: rgba(16, 185, 129, 0.5); background: linear-gradient(135deg, #0d2b24, #143d33);">
-        <div class="f-icon">📡</div>
-        <div class="f-title" id="singleLocTitle">ఒకరికి లైవ్ లొకేషన్</div>
-        <div class="f-desc" id="singleLocSub">సింగిల్ కాంటాక్ట్‌కు షేర్</div>
+      <div class="f-card" onclick="openCalcMode()">
+        <div class="f-icon">🧮</div>
+        <div class="f-title">కాలిక్యులేటర్ మోడ్</div>
+        <div class="f-desc">సీక్రెట్ మోడ్ (112= / 911=)</div>
       </div>
-      <div class="f-card" onclick="openOfficeSafetyModal()" style="border-color: rgba(56, 189, 248, 0.5); background: linear-gradient(135deg, #0b2538, #12344d);">
-        <div class="f-icon">🏢</div>
-        <div class="f-title" id="officeCardTitle">ఆఫీస్ సేఫ్టీ</div>
-        <div class="f-desc" id="officeCardSub">ఆఫీస్ కాంటాక్ట్ & చెక్-ఇన్</div>
-      </div>
-      <div class="f-card" onclick="openFamilyCircleModal()" style="border-color: rgba(244, 63, 117, 0.55); background: linear-gradient(135deg, #2b102b, #381036);">
-        <div class="f-icon">❤️</div>
-        <div class="f-title" id="fcCircleTitle">Family Safety Circle</div>
-        <div class="f-desc" id="fcCircleSub">కుటుంబ భద్రతా వలయం</div>
-      </div>
-      <div class="f-card" onclick="openModal('accidentHelpModal')">
-        <div class="f-icon">🚑</div>
-        <div class="f-title" id="accHelpTitle">Accident Help</div>
-        <div class="f-desc" id="accHelpSub">ప్రమాద అలర్ట్ & ఫస్ట్ ఎయిడ్</div>
-      </div>
-      <div class="f-card" onclick="openModal('smartGuardianModal')">
-        <div class="f-icon">🛡️</div>
-        <div class="f-title" id="sgModeTitle">Smart Guardian</div>
-        <div class="f-desc" id="sgModeSub">ప్రయాణ చెక్-ఇన్ & ఆటో అలర్ట్</div>
-      </div>
-      <div class="f-card" onclick="openDailyRemindersModal()">
-        <div class="f-icon">⏰</div>
-        <div class="f-title" id="drCardTitle">డైలీ రిమైండర్స్</div>
-        <div class="f-desc" id="drCardSub">మందులు, సేఫ్టీ & ఛార్జింగ్</div>
-      </div>
-      <div class="f-card" onclick="openModal('waterModal')">
-        <div class="f-icon">💧</div>
-        <div class="f-title" id="wrTitle">Water Reminder</div>
-        <div class="f-desc" id="waterSub">నీళ్ళు తాగే రిమైండర్ & కౌంట్</div>
-      </div>
-      <div class="f-card" onclick="openModal('journeyNoteModal')">
-        <div class="f-icon">🧭</div>
-        <div class="f-title" id="jnCardTitle">ప్రయాణ గమ్యం & నోట్</div>
-        <div class="f-desc" id="jnCardSub">ఎక్కడికి? ఎవరితో? షేర్ చేయండి</div>
-      </div>
-      <div class="f-card" onclick="openBatteryModal()">
-        <div class="f-icon">🔋</div>
-        <div class="f-title" id="batCardTitle">బ్యాటరీ అలర్ట్</div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item" onclick="scrollTopHome()">
+      <span class="ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-item" onclick="openModal('contactModal')">
+      <span class="ico">👥</span>
+      <span>Contacts</span>
+    </button>
+    <button type="button" class="nav-item" onclick="sendAlert('sms')">
+      <span class="ico">📩</span>
+      <span>SMS All</span>
+    </button>
+    <button type="button" class="nav-item" onclick="openCalcMode()">
+      <span class="ico">🧮</span>
+      <span>Calc Mode</span>
+    </button>
+  </nav>
+
+  <!-- Modals -->
+  <div class="modal" id="contactModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>ఎమర్జెన్సీ కాంటాక్ట్స్</h3><button type="button" class="x-btn" onclick="closeModal('contactModal')">✕</button></div>
+      <input type="text" id="cName" placeholder="పేరు (ఉదా: నాన్న, అమ్మ)" />
+      <input type="tel" id="cPhone" placeholder="ఫోన్ నంబర్ (ఉదా: 9876543210)" />
+      <button type="button" class="primary-btn" onclick="addContact()">కాంటాక్ట్ సేవ్ చేయండి</button>
+      <div id="savedContactsList" style="margin-top:12px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="quickCallModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>📞 క్విక్ కాల్</h3><button type="button" class="x-btn" onclick="closeModal('quickCallModal')">✕</button></div>
+      <input type="tel" id="directCallInput" placeholder="ఫోన్ నంబర్ (ఉదా: 112 లేదా 9876543210)" />
+      <button type="button" class="primary-btn" onclick="dialCustomPhone()">📞 కాల్ చేయండి</button>
+    </div>
+  </div>
+
+  <div class="modal" id="fakeCallModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>📞 ఫేక్ కాల్</h3><button type="button" class="x-btn" onclick="closeModal('fakeCallModal')">✕</button></div>
+      <input type="text" id="fcNameInput" placeholder="కాలర్ పేరు (ఉదా: Amma ❤️)" />
+      <button type="button" class="primary-btn" onclick="saveAndStartFakeCall()">📞 ఇప్పుడే ఫేక్ కాల్</button>
+    </div>
+  </div>
+
+  <div class="modal" id="timerModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>⏱️ సేఫ్టీ టైమర్</h3><button type="button" class="x-btn" onclick="closeModal('timerModal')">✕</button></div>
+      <input type="number" id="timerMins" value="5" placeholder="నిమిషాలు" />
+      <button type="button" class="primary-btn" onclick="startTimer()">టైమర్ ప్రారంభించండి</button>
+    </div>
+  </div>
+
+  <div class="modal" id="cabModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🚕 క్యాబ్ / ఆటో నంబర్</h3><button type="button" class="x-btn" onclick="closeModal('cabModal')">✕</button></div>
+      <input type="text" id="cabInput" placeholder="ఉదా: AP39 XX 1234" />
+      <button type="button" class="primary-btn" onclick="saveCab()">సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <div class="modal" id="customMsgModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>✉️ స్వంత SOS మెసేజ్</h3><button type="button" class="x-btn" onclick="closeModal('customMsgModal')">✕</button></div>
+      <textarea id="customSosInput" rows="4" placeholder="అత్యవసర మెసేజ్..."></textarea>
+      <button type="button" class="primary-btn" onclick="saveCustomMsg()">సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <div id="strobeOverlay" onclick="stopStrobe()">
+    <span style="background:#000; color:#fff; padding:10px 18px; border-radius:10px; font-weight:700;">ట్యాప్ చేసి ఆపండి</span>
+  </div>
+
+  <div id="fakeCallOverlay">
+    <div>
+      <p style="color:#c4b5c6;">Incoming Call...</p>
+      <h1 id="fcCallerDisplay" style="font-size:32px; margin-top:8px;">Amma ❤️</h1>
+    </div>
+    <div class="call-btns">
+      <button type="button" class="call-circle" style="background:#ef4444;" onclick="endFakeCall()">✕</button>
+      <button type="button" class="call-circle" style="background:#22c55e;" onclick="endFakeCall()">📞</button>
+    </div>
+  </div>
+
+  <div id="calcMode">
+    <div class="calc-disp" id="calcDisp">0</div>
+    <div class="calc-grid">
+      <button type="button" class="ck fn" onclick="cClr()">C</button>
+      <button type="button" class="ck fn" onclick="cPr('(')">(</button>
+      <button type="button" class="ck fn" onclick="cPr(')')">)</button>
+      <button type="button" class="ck op" onclick="cPr('/')">÷</button>
+      <button type="button" class="ck" onclick="cPr('7')">7</button>
+      <button type="button" class="ck" onclick="cPr('8')">8</button>
+      <button type="button" class="ck" onclick="cPr('9')">9</button>
+      <button type="button" class="ck op" onclick="cPr('*')">×</button>
+      <button type="button" class="ck" onclick="cPr('4')">4</button>
+      <button type="button" class="ck" onclick="cPr('5')">5</button>
+      <button type="button" class="ck" onclick="cPr('6')">6</button>
+      <button type="button" class="ck op" onclick="cPr('-')">−</button>
+      <button type="button" class="ck" onclick="cPr('1')">1</button>
+      <button type="bu
