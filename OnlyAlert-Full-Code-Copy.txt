@@ -1,0 +1,3159 @@
+
+==========================================================================================
+FILE: index.html
+==========================================================================================
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" id="dynamicManifestLink" href="./manifest.json" />
+  <title>Only Alert - Safety Application</title>
+  <style>
+    :root {
+      --bg-main: #120612;
+      --bg-card: #210c21;
+      --bg-card-2: #2b102b;
+      --accent: #f43f75;
+      --accent-dark: #be185d;
+      --text-main: #ffffff;
+      --text-muted: #c4b5c6;
+      --border: rgba(244, 63, 117, 0.22);
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 84px; min-height: 100vh; }
+
+    /* Top Header */
+    header {
+      background: rgba(24, 9, 24, 0.95); backdrop-filter: blur(8px);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-shield {
+      width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #fb7185, #e11d48);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .lang-select {
+      background: var(--bg-card-2); color: #fff; border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 14px; font-size: 12px; font-weight: 600; outline: none;
+    }
+    .safe-pill {
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+
+    /* Hero SOS Card */
+    .sos-hero {
+      background: radial-gradient(circle at top, #381036, var(--bg-card));
+      border: 1px solid var(--border); border-radius: 22px; padding: 20px 16px;
+      text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.45); margin-bottom: 14px;
+    }
+    .sos-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .sos-ring-btn {
+      width: 154px; height: 154px; border-radius: 50%; margin: 6px auto 12px;
+      background: radial-gradient(circle at 35% 30%, #fb7185, #e11d48 65%, #9f1239);
+      border: 8px solid rgba(244, 63, 117, 0.25); color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px rgba(225, 29, 72, 0.55); transition: transform 0.12s;
+    }
+    .sos-ring-btn:active { transform: scale(0.95); }
+    .sos-ring-btn.active { animation: sosPulse 0.85s infinite; }
+    @keyframes sosPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 117, 0.75); }
+      70% { box-shadow: 0 0 0 24px rgba(244, 63, 117, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 117, 0); }
+    }
+    .sos-label { font-size: 28px; font-weight: 900; letter-spacing: 1px; }
+    .sos-state { font-size: 11px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+
+    .loc-strip {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px; color: #f9a8d4; margin-top: 8px; cursor: pointer;
+    }
+
+    .voice-strip {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px; margin-top: 8px;
+    }
+    .voice-strip.listening { background: rgba(225, 29, 72, 0.18); border-color: #fb7185; }
+    .vt-toggle {
+      background: var(--accent); color: #fff; border: none; padding: 5px 12px;
+      border-radius: 14px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    .alert-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .a-btn {
+      padding: 10px 6px; border: none; border-radius: 12px; font-size: 12px; font-weight: 700;
+      color: #fff; cursor: pointer;
+    }
+    .btn-wa { background: #16a34a; }
+    .btn-sms { background: #2563eb; }
+    .btn-pol { background: #db2777; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 16px 0 8px; padding: 0 2px;
+    }
+    .sec-head h2 { font-size: 14px; font-weight: 800; color: #fbcfe8; }
+    .sec-link { font-size: 12px; color: var(--accent); font-weight: 700; background: none; border: none; cursor: pointer; }
+
+    /* Daily Check-in */
+    .checkin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .checkin-btn {
+      padding: 13px 10px; border-radius: 14px; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 800; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; gap: 6px; color: #fff;
+    }
+    .btn-safe-daily { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+    .btn-way-daily { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+
+    /* Emergency Contacts Strip */
+    .contacts-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    }
+    .contacts-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .c-chip {
+      min-width: 96px; background: var(--bg-card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; flex-shrink: 0;
+    }
+    .c-avatar {
+      width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 6px;
+      background: linear-gradient(135deg, #f43f75, #9333ea); display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 15px; color: #fff;
+    }
+    .c-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-num { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* 2-Column Feature Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .f-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 12px; text-align: center; cursor: pointer; transition: background 0.12s;
+    }
+    .f-card:active { background: var(--bg-card-2); }
+    .f-icon { font-size: 24px; margin-bottom: 6px; }
+    .f-title { font-size: 13px; font-weight: 700; color: #fff; }
+    .f-desc { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #180918;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px; z-index: 150;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--text-muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item span.ico { font-size: 18px; }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 250;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #230d23; border: 1px solid var(--border); color: #fff;
+      width: 100%; max-width: 430px; border-radius: 18px; padding: 18px;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .x-btn {
+      background: rgba(255,255,255,0.1); color: #fff; border: none; width: 30px; height: 30px;
+      border-radius: 50%; font-weight: bold; cursor: pointer;
+    }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: #140714; color: #fff; margin-bottom: 10px; font-size: 14px; outline: none;
+    }
+    .primary-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .guide-list { list-style: none; font-size: 13px; line-height: 1.55; color: #f3e8ff; }
+    .guide-list li { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+    /* Subtle Siren Border Indicator (non-intrusive) */
+    @keyframes movieSirenFlash {
+      0%, 49% { border-color: rgba(239, 68, 68, 0.65); }
+      50%, 100% { border-color: rgba(59, 130, 246, 0.65); }
+    }
+    body.siren-movie-flash::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 180;
+      border: 3px solid rgba(239, 68, 68, 0.5);
+      animation: movieSirenFlash 0.6s infinite;
+    }
+
+    /* Overlays */
+    #strobeOverlay { display: none; position: fixed; inset: 0; z-index: 999; background: #fff; align-items: center; justify-content: center; }
+    #fakeCallOverlay {
+      display: none; position: fixed; inset: 0; z-index: 999; background: #0f0712; color: #fff;
+      flex-direction: column; justify-content: space-between; padding: 54px 24px; text-align: center;
+    }
+    .call-btns { display: flex; justify-content: space-around; margin-bottom: 24px; }
+    .call-circle { width: 68px; height: 68px; border-radius: 50%; border: none; font-size: 24px; color: #fff; cursor: pointer; }
+
+    #calcMode {
+      display: none; position: fixed; inset: 0; z-index: 1000; background: #000; color: #fff;
+      flex-direction: column; justify-content: flex-end; padding: 16px;
+    }
+    .calc-disp { font-size: 46px; text-align: right; padding: 18px 8px; word-break: break-all; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    .ck { height: 64px; border-radius: 50%; border: none; font-size: 22px; font-weight: 700; background: #2c2c2e; color: #fff; cursor: pointer; }
+    .ck.op { background: #ff9f0a; }
+    .ck.fn { background: #a5a5a5; color: #000; }
+
+    .toast-box {
+      display: none; position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #065f46; color: #fff; padding: 11px 16px; border-radius: 12px;
+      font-size: 12px; font-weight: 700; z-index: 1200; text-align: center; max-width: 92%;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 2000;
+      background: radial-gradient(circle at center, #381036, #120612);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; transition: opacity 0.4s ease;
+    }
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    .splash-logo {
+      width: 84px; height: 84px; border-radius: 22px;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; box-shadow: 0 0 36px rgba(244, 63, 117, 0.6);
+      margin-bottom: 16px;
+    }
+    .splash-title { font-size: 30px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+    .splash-sub { font-size: 16px; font-weight: 700; color: #fbcfe8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="splashScreen" onclick="hideSplash()">
+    <div class="splash-logo">🛡️</div>
+    <div class="splash-title">Only Alert</div>
+    <div class="splash-sub">ఓన్లీ అలర్ట్</div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-shield">🛡️</div>
+      <h1>Only Alert</h1>
+    </div>
+    <div class="top-controls">
+      <select class="lang-select" id="langSelect" onchange="applyLang(this.value, true)">
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+        <option value="ur">اردو (Urdu)</option>
+      </select>
+      <button class="safe-pill" onclick="sendSafeCheckin()">✓ నేను సేఫ్</button>
+    </div>
+  </header>
+
+  <div class="container" id="homeView">
+    <!-- Hero SOS -->
+    <div class="sos-hero">
+      <div class="sos-sub" id="heroSub">అత్యవసరమైతే SOS నొక్కండి — సైరన్ & లొకేషన్ అలర్ట్</div>
+      <button class="sos-ring-btn" id="sosBtn" onclick="triggerSOS('button')">
+        <span class="sos-label">SOS</span>
+        <span class="sos-state" id="sirenState">SIREN OFF</span>
+      </button>
+      <div style="margin-bottom:8px;">
+        <button type="button" onclick="toggleSilentSirenMode()" style="background:rgba(255,255,255,0.08); color:#fbcfe8; border:1px solid rgba(255,255,255,0.16); padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer;">🔇 సైలెంట్ సైరన్ సౌండ్</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+        <button type="button" id="shakeToggleBtn" onclick="toggleShakeSOS()" style="background:#334155;color:#fff;border:1px solid rgba(255,255,255,.15);padding:9px 7px;border-radius:11px;font-size:11px;font-weight:800;">📳 Shake SOS: OFF</button>
+        <button type="button" onclick="toggleFlashlight()" style="background:#854d0e;color:#fff;border:1px solid rgba(255,255,255,.15);padding:9px 7px;border-radius:11px;font-size:11px;font-weight:800;">🔦 Flashlight</button>
+      </div>
+
+      <div class="alert-row" style="grid-template-columns: repeat(2, 1fr);">
+        <button class="a-btn btn-wa" onclick="sendAlert('wa')">💬 WhatsApp</button>
+        <button class="a-btn btn-sms" onclick="sendAlert('sms')">📩 SMS All</button>
+        <button class="a-btn btn-pol" onclick="callPolice()">🚓 Call 100 / 112</button>
+        <button class="a-btn" style="background:#0284c7;" onclick="openModal('quickCallModal')">📞 క్విక్ కాల్ / డైల్</button>
+        <button class="a-btn" style="background:#9333ea;" onclick="sendSosAllInstant()">⚡ Instant SOS All</button>
+      </div>
+
+      <div class="loc-strip" onclick="refreshLocation()">
+        <span id="locStatus">📍 లైవ్ లొకేషన్: తీసుకుంటోంది...</span>
+        <b>Refresh</b>
+      </div>
+
+      <div class="voice-strip" id="voiceBar">
+        <span id="voiceStatus">🎤 "Help me" వాయిస్ ట్రిగ్గర్: OFF</span>
+        <button class="vt-toggle" id="voiceBtn" onclick="toggleVoiceTrigger()">ON</button>
+      </div>
+    </div>
+
+    <!-- Daily Check-in -->
+    <div class="sec-head">
+      <h2 id="secCheckin">డైలీ చెక్-ఇన్ (Daily Status)</h2>
+    </div>
+    <div class="checkin-grid">
+      <button class="checkin-btn btn-safe-daily" onclick="sendDailyStatus('I am Safe ✅ (నేను క్షేమంగా ఉన్నాను)')">✅ I'm Safe</button>
+      <button class="checkin-btn btn-way-daily" onclick="sendDailyStatus('On The Way 🚶 (బయలుదేరాను)')">🚶 On The Way</button>
+    </div>
+
+    <!-- Emergency Contacts -->
+    <div class="sec-head">
+      <h2 id="secContacts">ఎమర్జెన్సీ కాంటాక్ట్స్</h2>
+      <button class="sec-link" onclick="openModal('contactModal')">+ Add / Edit</button>
+    </div>
+    <div class="contacts-card">
+      <div class="contacts-list" id="contactsList"></div>
+    </div>
+
+    <!-- Safety & Daily Tools -->
+    <div class="sec-head">
+      <h2 id="secTools">సేఫ్టీ & డైలీ టూల్స్</h2>
+      <button class="sec-link" onclick="openModal('featureGuideModal')">ఫీచర్ గైడ్</button>
+    </div>
+    <div class="grid-2">
+      <div class="f-card" onclick="openModal('fakeCallModal')">
+        <div class="f-icon">📞</div>
+        <div class="f-title" id="fcTitle">ఫేక్ కాల్</div>
+        <div class="f-desc" id="fcDesc">పేరు & రింగ్‌టోన్ సెట్ చేయండి</div>
+      </div>
+      <div class="f-card" onclick="startStrobe()">
+        <div class="f-icon">🔦</div>
+        <div class="f-title" id="stTitle">స్క్రీన్ ఫ్లాష్</div>
+        <div class="f-desc" id="stDesc">చీకటి / సిగ్నల్ కోసం</div>
+      </div>
+      <div class="f-card" onclick="openModal('voiceModal')">
+        <div class="f-icon">🎙️</div>
+        <div class="f-title" id="vrTitle">వాయిస్ రికార్డ్</div>
+        <div class="f-desc" id="vrDesc">ఆడియో రికార్డర్</div>
+      </div>
+      <div class="f-card" onclick="openModal('photoModal')">
+        <div class="f-icon">📷</div>
+        <div class="f-title" id="phTitle">ఫోటో తీయండి</div>
+        <div class="f-desc" id="phDesc">కెమెరా / ఎవిడెన్స్ ఫోటో</div>
+      </div>
+      <div class="f-card" onclick="openModal('timerModal')">
+        <div class="f-icon">⏱️</div>
+        <div class="f-title" id="tmTitle">సేఫ్టీ టైమర్</div>
+        <div class="f-desc" id="timerSub">టైమర్ సెట్ చేయండి</div>
+      </div>
+      <div class="f-card" onclick="openModal('cabModal')">
+        <div class="f-icon">🚕</div>
+        <div class="f-title" id="cbTitle">క్యాబ్ / ఆటో నంబర్</div>
+        <div class="f-desc" id="cabSub">వెహికల్ వివరాలు సేవ్ చేయండి</div>
+      </div>
+      <div class="f-card" onclick="openModal('medicalModal')">
+        <div class="f-icon">🏥</div>
+        <div class="f-title" id="mdTitle">మెడికల్ కార్డ్</div>
+        <div class="f-desc" id="mdDesc">బ్లడ్ గ్రూప్ & అలర్జీలు</div>
+      </div>
+      <div class="f-card" onclick="openModal('customMsgModal')">
+        <div class="f-icon">✉️</div>
+        <div class="f-title" id="cmTitle">స్వంత SOS మెసేజ్</div>
+        <div class="f-desc" id="cmDesc">మీ సొంత అలర్ట్ మెసేజ్</div>
+      </div>
+      <div class="f-card" onclick="openSingleLiveLocModal()" style="border-color: rgba(16, 185, 129, 0.5); background: linear-gradient(135deg, #0d2b24, #143d33);">
+        <div class="f-icon">📡</div>
+        <div class="f-title" id="singleLocTitle">ఒకరికి లైవ్ లొకేషన్</div>
+        <div class="f-desc" id="singleLocSub">సింగిల్ కాంటాక్ట్‌కు షేర్</div>
+      </div>
+      <div class="f-card" onclick="openOfficeSafetyModal()" style="border-color: rgba(56, 189, 248, 0.5); background: linear-gradient(135deg, #0b2538, #12344d);">
+        <div class="f-icon">🏢</div>
+        <div class="f-title" id="officeCardTitle">ఆఫీస్ సేఫ్టీ</div>
+        <div class="f-desc" id="officeCardSub">ఆఫీస్ కాంటాక్ట్ & చెక్-ఇన్</div>
+      </div>
+      <div class="f-card" onclick="openFamilyCircleModal()" style="border-color: rgba(244, 63, 117, 0.55); background: linear-gradient(135deg, #2b102b, #381036);">
+        <div class="f-icon">❤️</div>
+        <div class="f-title" id="fcCircleTitle">Family Safety Circle</div>
+        <div class="f-desc" id="fcCircleSub">కుటుంబ భద్రతా వలయం</div>
+      </div>
+      <div class="f-card" onclick="openModal('accidentHelpModal')">
+        <div class="f-icon">🚑</div>
+        <div class="f-title" id="accHelpTitle">Accident Help</div>
+        <div class="f-desc" id="accHelpSub">ప్రమాద అలర్ట్ & ఫస్ట్ ఎయిడ్</div>
+      </div>
+      <div class="f-card" onclick="openModal('smartGuardianModal')">
+        <div class="f-icon">🛡️</div>
+        <div class="f-title" id="sgModeTitle">Smart Guardian</div>
+        <div class="f-desc" id="sgModeSub">ప్రయాణ చెక్-ఇన్ & ఆటో అలర్ట్</div>
+      </div>
+      <div class="f-card" onclick="openDailyRemindersModal()">
+        <div class="f-icon">⏰</div>
+        <div class="f-title" id="drCardTitle">డైలీ రిమైండర్స్</div>
+        <div class="f-desc" id="drCardSub">మందులు, సేఫ్టీ & ఛార్జింగ్</div>
+      </div>
+      <div class="f-card" onclick="openModal('waterModal')">
+        <div class="f-icon">💧</div>
+        <div class="f-title" id="wrTitle">Water Reminder</div>
+        <div class="f-desc" id="waterSub">నీళ్ళు తాగే రిమైండర్ & కౌంట్</div>
+      </div>
+      <div class="f-card" onclick="openModal('journeyNoteModal')">
+        <div class="f-icon">🧭</div>
+        <div class="f-title" id="jnCardTitle">ప్రయాణ గమ్యం & నోట్</div>
+        <div class="f-desc" id="jnCardSub">ఎక్కడికి? ఎవరితో? షేర్ చేయండి</div>
+      </div>
+      <div class="f-card" onclick="openBatteryModal()">
+        <div class="f-icon">🔋</div>
+        <div class="f-title" id="batCardTitle">బ్యాటరీ అలర్ట్</div>
+        <div class="f-desc" id="batCardSub">ఛార్జింగ్ & లో-బ్యాటరీ SMS</div>
+      </div>
+      <div class="f-card" onclick="openModal('nearbySafeModal')">
+        <div class="f-icon">📍</div>
+        <div class="f-title" id="nearCardTitle">దగ్గరలోని సేఫ్టీ ప్లేసులు</div>
+        <div class="f-desc" id="nearCardSub">పోలీస్ స్టేషన్ & ఆసుపత్రి</div>
+      </div>
+      <div class="f-card" onclick="shareOnlyAlertApp()">
+        <div class="f-icon">📤</div>
+        <div class="f-title" id="shareCardTitle">యాప్ షేర్ చేయండి</div>
+        <div class="f-desc" id="shareCardSub">బంధువులు & ఇతరులకు పంపండి</div>
+      </div>
+      <div class="f-card" onclick="openCalcMode()">
+        <div class="f-icon">🧮</div>
+        <div class="f-title" id="calcCardTitle">కాలిక్యులేటర్ మోడ్</div>
+        <div class="f-desc" id="calcCardDesc">సీక్రెట్ మోడ్ (112= / 911=)</div>
+      </div>
+    </div>
+
+    <!-- Guides Section -->
+    <div class="sec-head">
+      <h2 id="secGuides">భద్రత & ఫీచర్ గైడ్స్</h2>
+    </div>
+    <div class="grid-2">
+      <div class="f-card" onclick="openModal('safetyGuideModal')">
+        <div class="f-icon">🛡️</div>
+        <div class="f-title" id="sgTitle">భద్రత గైడ్</div>
+        <div class="f-desc" id="sgDesc">Safety Tips & Precautions</div>
+      </div>
+      <div class="f-card" onclick="openModal('featureGuideModal')">
+        <div class="f-icon">📖</div>
+        <div class="f-title" id="fgTitle">ఫీచర్ గైడ్</div>
+        <div class="f-desc" id="fgDesc">ప్రతి ఫీచర్ వివరణ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="scrollTopHome()">
+      <span class="ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="openModal('contactModal')">
+      <span class="ico">👥</span>
+      <span>Contacts</span>
+    </button>
+    <button class="nav-item" onclick="openModal('safetyGuideModal')">
+      <span class="ico">🛡️</span>
+      <span>Safety Tips</span>
+    </button>
+    <button class="nav-item" onclick="openCalcMode()">
+      <span class="ico">🧮</span>
+      <span>Calc Mode</span>
+    </button>
+  </nav>
+
+  <!-- Contacts Modal -->
+  <div class="modal" id="contactModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>ఎమర్జెన్సీ కాంటాక్ట్స్</h3><button class="x-btn" onclick="closeModal('contactModal')">✕</button></div>
+      <div id="contactCountLabel" style="font-size:12px;color:#fbcfe8;margin-bottom:8px;">0/20 కాంటాక్ట్స్</div>
+      <input type="text" id="cName" placeholder="పేరు (ఉదా: నాన్న, అమ్మ, అన్నయ్య)" />
+      <input type="tel" id="cPhone" placeholder="ఫోన్ నంబర్ (ఉదా: 9876543210)" />
+      <button class="primary-btn" onclick="addContact()">కాంటాక్ట్ సేవ్ చేయండి</button>
+      <div id="savedContactsList" style="margin-top:12px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- Safety Timer Modal -->
+  <div class="modal" id="timerModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>సేఫ్టీ టైమర్</h3><button class="x-btn" onclick="closeModal('timerModal')">✕</button></div>
+      <input type="number" id="timerMins" value="5" placeholder="నిమిషాలు (ఉదా: 5)" />
+      <button class="primary-btn" onclick="startTimer()">టైమర్ ప్రారంభించండి</button>
+    </div>
+  </div>
+
+  <!-- Cab / Auto Modal -->
+  <div class="modal" id="cabModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>క్యాబ్ / ఆటో నంబర్</h3><button class="x-btn" onclick="closeModal('cabModal')">✕</button></div>
+      <input type="text" id="cabInput" placeholder="వెహికల్ నంబర్ (ఉదా: AP39 XX 1234)" />
+      <button class="primary-btn" onclick="saveCab()">సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <!-- Medical Card Modal -->
+  <div class="modal" id="medicalModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>మెడికల్ కార్డ్</h3><button class="x-btn" onclick="closeModal('medicalModal')">✕</button></div>
+      <input type="text" id="medName" placeholder="పేరు" />
+      <input type="text" id="medBlood" placeholder="బ్లడ్ గ్రూప్ (ఉదా: O+)" />
+      <textarea id="medNotes" rows="3" placeholder="అలర్జీలు / మందులు"></textarea>
+      <button class="primary-btn" onclick="saveMedical()">సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <!-- Custom SOS Message Modal -->
+  <div class="modal" id="customMsgModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>స్వంత SOS మెసేజ్</h3><button class="x-btn" onclick="closeModal('customMsgModal')">✕</button></div>
+      <textarea id="customSosInput" rows="4" placeholder="అత్యవసర సమయంలో పంపే మెసేజ్..."></textarea>
+      <button class="primary-btn" onclick="saveCustomMsg()">మెసేజ్ సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <!-- Voice Record Modal -->
+  <div class="modal" id="voiceModal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head"><h3>వాయిస్ రికార్డ్</h3><button class="x-btn" onclick="closeModal('voiceModal')">✕</button></div>
+      <p id="recStatus" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">రికార్డింగ్ సిద్ధంగా ఉంది</p>
+      <button class="primary-btn" id="recBtn" onclick="toggleRec()">🎙️ రికార్డింగ్ ప్రారంభించండి</button>
+      <audio id="audioOut" controls style="width:100%; margin-top:12px; display:none;"></audio>
+    </div>
+  </div>
+
+  <!-- Photo Capture Modal -->
+  <div class="modal" id="photoModal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head"><h3>ఫోటో తీయండి</h3><button class="x-btn" onclick="closeModal('photoModal')">✕</button></div>
+      <input type="file" accept="image/*" capture="environment" onchange="previewPhoto(event)" />
+      <img id="photoPreview" style="width:100%; border-radius:12px; display:none; margin-top:8px;" />
+    </div>
+  </div>
+
+  <!-- Fake Call Setup Modal -->
+  <div class="modal" id="fakeCallModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>📞 ఫేక్ కాల్ సెటప్</h3><button class="x-btn" onclick="closeModal('fakeCallModal')">✕</button></div>
+      <input type="text" id="fcNameInput" placeholder="కాలర్ పేరు (ఉదా: Amma ❤️, నాన్న, Boss)" />
+      <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">
+        <input type="checkbox" id="fcRingToggle" checked style="width:auto; margin-right:6px;" /> రింగ్‌టోన్ సౌండ్ ఆన్ చేయండి
+      </label>
+      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:700; color:#fbcfe8; margin-bottom:6px;">🎵 స్వంత రింగ్‌టోన్ (Custom Ringtone)</div>
+        <input type="file" id="fcRingFile" accept="audio/*" onchange="handleCustomRingtone(event)" style="margin-bottom:6px; font-size:12px;" />
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span id="fcRingStatus" style="font-size:11px; color:var(--text-muted);">డిఫాల్ట్ రింగ్‌టోన్</span>
+          <button type="button" onclick="clearCustomRingtone()" style="background:none; border:none; color:#fb7185; font-size:11px; font-weight:700; cursor:pointer;">Clear</button>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="saveAndStartFakeCall()">📞 ఇప్పుడే ఫేక్ కాల్ ప్రారంభించండి</button>
+    </div>
+  </div>
+
+  <!-- Safety Guide Modal -->
+  <div class="modal" id="safetyGuideModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🛡️ భద్రత గైడ్</h3><button class="x-btn" onclick="closeModal('safetyGuideModal')">✕</button></div>
+      <ul class="guide-list">
+        <li><b>1. ప్రయాణానికి ముందు:</b> ఆటో లేదా క్యాబ్ ఎక్కేటప్పుడు నంబర్‌ను <b>క్యాబ్ / ఆటో నంబర్</b> లో సేవ్ చేసుకోండి.</li>
+        <li><b>2. సేఫ్టీ చెక్-ఇన్:</b> సురక్షితంగా చేరుకున్నాక పైన ఉన్న <b>✓ నేను సేఫ్</b> బటన్ ద్వారా లొకేషన్‌తో మెసేజ్ పంపండి.</li>
+        <li><b>3. ఫేక్ కాల్:</b> ఎవరైనా ఇబ్బంది పెడుతుంటే <b>ఫేక్ కాల్</b> ఆన్ చేసి అర్జెంట్ కాల్ వచ్చిందని అక్కడి నుండి తప్పుకోండి.</li>
+        <li><b>4. SOS & లొకేషన్:</b> అత్యవసరమైతే <b>SOS</b> నొక్కి సైరన్ ఆన్ చేయండి, SMS/WhatsApp ద్వారా లొకేషన్ పంపండి లేదా <b>100 / 112</b> కి కాల్ చేయండి.</li>
+        <li><b>5. కాలిక్యులేటర్ మోడ్:</b> ఫోన్ ఇతరులు చూసే అవకాశం ఉంటే <b>Calc Mode</b> ఆన్ చేసి ఉంచండి.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Feature Guide Modal -->
+  <div class="modal" id="featureGuideModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>📖 ఫీచర్ గైడ్</h3><button class="x-btn" onclick="closeModal('featureGuideModal')">✕</button></div>
+      <ul class="guide-list">
+        <li><b>🚨 SOS బటన్:</b> పెద్ద సైరన్ మోగుతుంది; మళ్లీ నొక్కితే ఆగుతుంది.</li>
+        <li><b>🎤 "Help me" వాయిస్ ట్రిగ్గర్:</b> ON చేసి ఉంచి <b>"Help me"</b> అనగానే సైరన్ మోగుతుంది, బంధువులందరికీ లొకేషన్‌తో SMS వెళ్తుంది, మరియు కన్ఫర్మేషన్ మెసేజ్ కనిపిస్తుంది.</li>
+        <li><b>👀 మెసేజ్ చూశారో లేదో ఎలా తెలుస్తుంది?:</b> SMS లేదా WhatsApp లింక్ ద్వారా వెళ్లిన మెసేజ్‌ను అవతలి వారు చూశారా లేదా అనేది యాప్‌లో నేరుగా తెలియదు; WhatsApp బ్లూ టిక్స్ ద్వారా లేదా వాళ్లు రిప్లై/కాల్ ఇచ్చినప్పుడు తెలుస్తుంది.</li>
+        <li><b>📞 ఫేక్ కాల్:</b> ఇన్‌కమింగ్ కాల్ స్క్రీన్ చూపిస్తుంది; బటన్ నొక్కి ఆపవచ్చు.</li>
+        <li><b>🔦 స్క్రీన్ ఫ్లాష్:</b> చీకట్లో లేదా సిగ్నల్ ఇవ్వడానికి ఫ్లాష్ అవుతుంది.</li>
+        <li><b>⏱️ సేఫ్టీ టైమర్:</b> సమయం పూర్తవగానే సైరన్ మోగుతుంది.</li>
+        <li><b>🧮 Calc Mode:</b> అసలైన కాలిక్యులేటర్‌లా మారుతుంది; తిరిగి రావడానికి <b>112=</b> నొక్కండి. అత్యవసరంలో సైలెంట్‌గా బంధువులకు SMS పంపడానికి <b>911=</b> నొక్కండి.</li>
+        <li><b>🛡️ Smart Guardian Mode:</b> ప్రయాణానికి ముందు 15, 30 లేదా 60 నిమిషాల టైమర్ ఆన్ చేయాలి. సమయానికి చేరుకోగానే <b>"✅ నేను సురక్షితంగా చేరుకున్నాను"</b> నొక్కాలి; లేదంటే సమయం ముగియగానే SOS అలర్ట్ ట్రిగ్గర్ అవుతుంది.</li>
+        <li><b>💧 Water Reminder:</b> రోజువారీ గ్లాసుల లక్ష్యాన్ని సెట్ చేసి, ప్రతి 1 లేదా 2 గంటలకు నీళ్ళు తాగమని రిమైండర్ పొందవచ్చు; తాగిన ప్రతిసారీ బటన్ నొక్కి కౌంట్ పెంచవచ్చు.</li>
+        <li><b>🧭 ప్రయాణ గమ్యం & షేర్:</b> మీరు ఎక్కడికి వెళ్తున్నారు, ఎవరితో ఉన్నారనే వివరాలు సేవ్ చేసి, మీ లైవ్ లొకేషన్‌తో బంధువులకు త్వరగా SMS పంపడానికి ఉపయోగపడుతుంది.</li>
+        <li><b>🔋 బ్యాటరీ అలర్ట్:</b> ప్రస్తుత బ్యాటరీ శాతాన్ని చూపిస్తుంది; 15% కంటే తగ్గినప్పుడు అలర్ట్ హెచ్చరిక మరియు చివరి లొకేషన్‌తో SMS పంపే సదుపాయం ఉంటుంది.</li>
+        <li><b>📍 దగ్గరలోని సేఫ్టీ ప్లేసులు:</b> మీ లొకేషన్ ఆధారంగా Google Maps లో దగ్గరలోని పోలీస్ స్టేషన్లు, ఆసుపత్రులు మరియు మెడికల్ షాపులను చూపిస్తుంది.</li>
+        <li><b>📤 యాప్ షేర్ చేయండి:</b> Only Alert లింక్‌ను ఇతరులకు సులభంగా పంపడానికి ఉపయోగపడుతుంది.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Accident Help Modal -->
+  <div class="modal" id="accidentHelpModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🚑 Accident Help (ప్రమాదం జరిగిందా?)</h3><button class="x-btn" onclick="closeModal('accidentHelpModal')">✕</button></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        రోడ్డు ప్రమాదం జరిగినప్పుడు లేదా చూసినప్పుడు తక్షణ సహాయం కోసం కింది ఆప్షన్లు వాడండి:
+      </p>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#ef4444,#b91c1c); margin-bottom:10px;" onclick="triggerAccidentAlert()">
+        🚨 ACCIDENT HELP (లొకేషన్‌తో SMS అలర్ట్)
+      </button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button class="a-btn btn-pol" onclick="window.open('tel:112','_self')">🚓 Call 112</button>
+        <button class="a-btn" style="background:#dc2626;" onclick="window.open('tel:108','_self')">🚑 Call 108</button>
+      </div>
+      <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px; margin-bottom:10px;">
+        <div style="font-size:13px; font-weight:800; color:#fbcfe8; margin-bottom:6px;">🩹 First Aid Guide (ప్రాథమిక చికిత్స)</div>
+        <ul class="guide-list" style="font-size:12px; margin:0;">
+          <li><b>1. సురక్షిత ప్రదేశం:</b> బాధితుడిని మరియు మీ వాహనాన్ని రద్దీ నుండి పక్కకు జరిపి, ప్రమాద హెచ్చరిక లైట్లు వేయండి.</li>
+          <li><b>2. రక్తస్రావం ఆపడం:</b> గాయం నుండి రక్తం వస్తుంటే శుభ్రమైన గుడ్డ లేదా గాజ్‌తో గట్టిగా నొక్కి పట్టుకోండి.</li>
+          <li><b>3. కదల్చకుండా జాగ్రత్త:</b> మెడ లేదా వెన్నెముకకు గాయమైందేమో అనిపిస్తే, 108 వచ్చే వరకు బాధితుడిని అనవసరంగా కదల్చకండి.</li>
+          <li><b>4. శ్వాస & స్పృహ:</b> స్పృహ లేకపోతే శ్వాస తీసుకుంటున్నారా లేదా గమనించి, వెంటనే 108 / 112 కు సమాచారం ఇవ్వండి.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Guardian Modal -->
+  <div class="modal" id="smartGuardianModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🛡️ Smart Guardian Mode</h3><button class="x-btn" onclick="closeModal('smartGuardianModal')">✕</button></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        ప్రయాణం మొదలుపెట్టే ముందు సమయం సెట్ చేయండి. గడువులోపు "నేను సురక్షితంగా చేరుకున్నాను" నొక్కకపోతే ఆటోమేటిక్ అలర్ట్ వస్తుంది.
+      </p>
+      <div id="sgSetupBox">
+        <label style="font-size:12px; color:#fbcfe8; display:block; margin-bottom:4px;">గమ్యస్థానానికి చేరుకునే సమయం (నిమిషాలు):</label>
+        <select id="sgMinutesSelect" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:#140714; color:#fff; margin-bottom:12px; font-size:14px;">
+          <option value="15">15 నిమిషాలు</option>
+          <option value="30" selected>30 నిమిషాలు</option>
+          <option value="60">60 నిమిషాలు (1 గంట)</option>
+          <option value="1">1 నిమిషం (టెస్ట్ కోసం)</option>
+        </select>
+        <button class="primary-btn" onclick="startSmartGuardian()">🛡️ Guardian Mode ఆన్ చేయండి</button>
+      </div>
+      <div id="sgActiveBox" style="display:none; text-align:center; padding:8px 0;">
+        <div style="font-size:12px; color:#fbcfe8;">మిగిలిన సమయం</div>
+        <div id="sgTimerDisplay" style="font-size:32px; font-weight:900; color:#fbbf24; margin:8px 0;">30:00</div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">సమయం ముగిసేలోపు మీరు చేరుకున్నట్లు నిర్ధారించండి</p>
+        <button class="primary-btn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="stopSmartGuardianSafe()">✅ నేను సురక్షితంగా చేరుకున్నాను</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Water Reminder Modal -->
+  <div class="modal" id="waterModal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head"><h3>💧 Water Reminder</h3><button class="x-btn" onclick="closeModal('waterModal')">✕</button></div>
+      <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:14px; margin-bottom:12px;">
+        <div style="font-size:28px; font-weight:900; color:#38bdf8;" id="waterCountText">0 / 8 గ్లాసులు</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="waterProgressText">ఈరోజు లక్ష్యం పూర్తి చేయడానికి ఇంకా 8 గ్లాసులు</div>
+      </div>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#0ea5e9,#0284c7); margin-bottom:12px;" onclick="addWaterGlass()">💧 1 గ్లాసు నీళ్ళు తాగాను (+1)</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left; margin-bottom:10px;">
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">రోజువారీ లక్ష్యం (గ్లాసులు)</label>
+          <input type="number" id="waterGoalInput" min="1" max="25" value="8" onchange="updateWaterSettings()" style="margin-bottom:0;" />
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">రిమైండర్ వ్యవధి</label>
+          <select id="waterIntervalSelect" onchange="updateWaterSettings()" style="width:100%; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:#140714; color:#fff; font-size:13px;">
+            <option value="0">ఆఫ్ (OFF)</option>
+            <option value="1">ప్రతి 1 గంటకు</option>
+            <option value="2" selected>ప్రతి 2 గంటలకు</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" onclick="resetWaterCount()" style="background:rgba(255,255,255,0.08); color:#fbcfe8; border:1px solid rgba(255,255,255,0.14); padding:7px 12px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer; width:100%;">↺ ఈరోజు కౌంట్ రీసెట్ చేయండి</button>
+    </div>
+  </div>
+
+  <!-- Journey Destination & Quick Share Modal -->
+  <div class="modal" id="journeyNoteModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🧭 ప్రయాణ గమ్యం & షేర్</h3><button class="x-btn" onclick="closeModal('journeyNoteModal')">✕</button></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        మీరు ఎక్కడికి వెళ్తున్నారు లేదా ఎవరితో ఉన్నారు అనేది రాసి, మీ లొకేషన్‌తో పాటు బంధువులకు త్వరగా పంపండి.
+      </p>
+      <input type="text" id="jnDestInput" placeholder="గమ్యం / ప్రదేశం (ఉదా: తణుకు, ఆసుపత్రి, బస్టాండ్)" />
+      <input type="text" id="jnWithInput" placeholder="ఎవరితో / వాహనం (ఉదా: ఒంటరిగా, స్నేహితుడితో, కారు)" />
+      <button class="primary-btn" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); margin-bottom:8px;" onclick="saveJourneyDetails()">💾 వివరాలు సేవ్ చేయండి</button>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);" onclick="sendJourneyUpdateSms()">📩 లొకేషన్‌తో బంధువులకు SMS పంపండి</button>
+    </div>
+  </div>
+
+  <!-- Battery & Low Battery Alert Modal -->
+  <div class="modal" id="batteryModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>🔋 బ్యాటరీ & లో-బ్యాటరీ అలర్ట్</h3><button class="x-btn" onclick="closeModal('batteryModal')">✕</button></div>
+      <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:14px; text-align:center; margin-bottom:12px;">
+        <div style="font-size:30px; font-weight:900; color:#34d399;" id="batLevelText">చెక్ చేస్తోంది...</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="batChargeStatus">ఛార్జింగ్ స్థితి తనిఖీ అవుతోంది</div>
+      </div>
+      <label style="font-size:12px; color:#fbcfe8; display:block; margin-bottom:8px;">
+        <input type="checkbox" id="lowBatAutoToggle" onchange="saveLowBatSetting()" style="width:auto; margin-right:6px;" />
+        బ్యాటరీ 15% కంటే తగ్గినప్పుడు అలర్ట్ హెచ్చరిక చూపండి
+      </label>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706); margin-bottom:10px;" onclick="sendLowBatteryAlert()">
+        📩 చివరి లొకేషన్‌తో లో-బ్యాటరీ SMS పంపండి
+      </button>
+      <p style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+        బ్యాటరీ తక్కువగా ఉన్నప్పుడు ఫోన్ ఆఫ్ అయ్యేలోపు బంధువులకు మీ లొకేషన్‌తో మెసేజ్ పంపడానికి ఇది ఉపయోగపడుతుంది.
+      </p>
+    </div>
+  </div>
+
+  <!-- Nearby Safe Places Modal -->
+  <div class="modal" id="nearbySafeModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>📍 దగ్గరలోని సేఫ్టీ ప్లేసులు</h3><button class="x-btn" onclick="closeModal('nearbySafeModal')">✕</button></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        మీ ప్రస్తుత లొకేషన్ ఆధారంగా Google Maps లో దగ్గరలోని సేఫ్టీ ప్రదేశాలను తెరవండి:
+      </p>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#2563eb,#1d4ed8); margin-bottom:10px;" onclick="openNearbyMaps('police station')">
+        🚓 దగ్గరలోని పోలీస్ స్టేషన్‌లు
+      </button>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c); margin-bottom:10px;" onclick="openNearbyMaps('hospital')">
+        🏥 దగ్గరలోని ఆసుపత్రులు
+      </button>
+      <button class="primary-btn" style="background:linear-gradient(135deg,#059669,#047857);" onclick="openNearbyMaps('pharmacy')">
+        💊 దగ్గరలోని మెడికల్ షాపులు
+      </button>
+    </div>
+  </div>
+
+  <!-- Family Safety Circle Modal -->
+  <div class="modal" id="familyCircleModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>❤️ Family Safety Circle</h3>
+        <button class="x-btn" onclick="closeModal('familyCircleModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        కుటుంబ సభ్యులందరినీ ఒకే గ్రూపులో చేర్చుకొని, Safe Status & లైవ్ లొకేషన్ షేర్ చేసుకోండి.
+      </p>
+
+      <!-- Firebase Realtime Sync Setup -->
+      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:800; color:#fbbf24;">🔥 Firebase Sync</span>
+          <span id="fbSyncBadge" style="font-size:11px; color:var(--text-muted);">Local / Offline Mode</span>
+        </div>
+        <textarea id="fbConfigInput" rows="3" placeholder='Firebase Config JSON లేదా snippet పేస్ట్ చేయండి (apiKey, databaseURL, projectId...)' style="font-size:11px; margin-bottom:6px; padding:8px;"></textarea>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="connectFirebaseCircle()" style="background:#f59e0b; color:#000; border:none; border-radius:8px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer; flex:1;">🔥 Connect Firebase</button>
+          <button type="button" onclick="disconnectFirebaseCircle()" style="background:rgba(255,255,255,0.08); color:#fbcfe8; border:1px solid rgba(255,255,255,0.14); border-radius:8px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer;">Clear</button>
+        </div>
+      </div>
+
+      <!-- Group Info & Invite -->
+      <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:700; color:#fbcfe8;">గ్రూప్ కోడ్: <b id="fcGroupCode" style="color:#fff;">FAM-108</b></span>
+          <button type="button" onclick="shareFamilyInvite()" style="background:var(--accent); color:#fff; border:none; padding:4px 10px; border-radius:10px; font-size:11px; font-weight:700; cursor:pointer;">📤 Invite Link</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="fcJoinCodeInput" placeholder="గ్రూప్ కోడ్ ఎంటర్ చేయండి (ఉదా: FAM-108)" style="margin-bottom:0; font-size:12px; padding:7px 10px;" />
+          <button type="button" onclick="joinFamilyGroup()" style="background:#10b981; color:#fff; border:none; border-radius:10px; padding:0 12px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">Join</button>
+        </div>
+      </div>
+
+      <!-- 3 Main Status Buttons -->
+      <div style="font-size:12px; font-weight:800; color:#fbcfe8; margin-bottom:6px;">మీ ప్రస్తుత స్థితి (Safe Status):</div>
+      <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:12px;">
+        <button type="button" onclick="setFamilyStatus('safe')" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; text-align:left;">
+          🟢 I'M SAFE — నేను సురక్షితంగా ఉన్నాను
+        </button>
+        <button type="button" onclick="setFamilyStatus('help')" style="background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; text-align:left;">
+          🔴 NEED HELP — నాకు సహాయం కావాలి (SOS)
+        </button>
+        <button type="button" onclick="setFamilyStatus('call')" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; text-align:left;">
+          🟡 CALL ME — నాకు అత్యవసరంగా కాల్ చేయండి
+        </button>
+      </div>
+
+      <!-- Live Location Permission Toggle -->
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#fbcfe8; background:rgba(255,255,255,0.04); padding:9px 10px; border-radius:10px; margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="fcLocShareToggle" onchange="toggleFamilyLocShare()" style="width:auto; margin:0;" />
+        <span>📍 అనుమతితో Live Location Sharing ఆన్ చేయండి</span>
+      </label>
+
+      <!-- Family Members Status List -->
+      <div style="font-size:12px; font-weight:800; color:#fbcfe8; margin-bottom:6px;">కుటుంబ సభ్యుల స్థితి:</div>
+      <div id="fcMembersList" style="display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Single Person Live Location Modal -->
+  <div class="modal" id="singleLiveLocModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📡 ఒకరికి లైవ్ లొకేషన్ షేర్</h3>
+        <button class="x-btn" onclick="closeModal('singleLiveLocModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        మీరు ఎంచుకున్న ఒకే వ్యక్తికి ప్రస్తుత GPS లొకేషన్ లింక్‌ను SMS లేదా WhatsApp ద్వారా పంపండి.
+      </p>
+      <label style="font-size:12px; color:#fbcfe8; display:block; margin-bottom:4px;">ఎమర్జెన్సీ కాంటాక్ట్ ఎంచుకోండి:</label>
+      <select id="slContactSelect" onchange="onSingleContactSelect()" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:#140714; color:#fff; margin-bottom:10px; font-size:13px;"></select>
+      <input type="tel" id="slPhoneInput" placeholder="లేదా ఫోన్ నంబర్ టైప్ చేయండి (ఉదా: 9876543210)" style="margin-bottom:10px;" />
+      <div id="slCurrentCoords" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:9px 10px; font-size:12px; color:#6ee7b7; margin-bottom:10px;">
+        📍 లొకేషన్: తీసుకుంటోంది...
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <button type="button" onclick="sendSingleLiveLoc('sms')" style="background:#2563eb; color:#fff; border:none; border-radius:12px; padding:11px; font-size:13px; font-weight:800; cursor:pointer;">📩 SMS పంపండి</button>
+        <button type="button" onclick="sendSingleLiveLoc('wa')" style="background:#16a34a; color:#fff; border:none; border-radius:12px; padding:11px; font-size:13px; font-weight:800; cursor:pointer;">💬 WhatsApp</button>
+      </div>
+      <button type="button" onclick="refreshSingleLocInModal()" style="width:100%; background:rgba(255,255,255,0.08); color:#fbcfe8; border:1px solid rgba(255,255,255,0.14); padding:8px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">🔄 GPS లొకేషన్ రిఫ్రెష్</button>
+    </div>
+  </div>
+
+  <!-- Daily Reminders Modal -->
+  <div class="modal" id="dailyRemindersModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⏰ డైలీ రిమైండర్స్ (Daily Reminders)</h3>
+        <button class="x-btn" onclick="closeModal('dailyRemindersModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        ప్రతిరోజూ మందులు, సేఫ్టీ చెక్-ఇన్, ఫోన్ ఛార్జింగ్ లేదా ఇతర ముఖ్యమైన పనులను గుర్తుచేసుకోవడానికి సమయం సెట్ చేయండి:
+      </p>
+
+      <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px;">
+        <label style="font-size:11px; color:#fbcfe8; display:block; margin-bottom:4px;">రిమైండర్ రకం / పేరు:</label>
+        <select id="drPresetSelect" onchange="onDrPresetChange()" style="width:100%; padding:9px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:#140714; color:#fff; margin-bottom:8px; font-size:13px;">
+          <option value="💊 మందులు వేసుకోవడం">💊 మందులు వేసుకోవడం (Medicine)</option>
+          <option value="✅ సేఫ్టీ చెక్-ఇన్ (ఇంటికి చేరుకున్నారా?)">✅ సేఫ్టీ చెక్-ఇన్ (Safety Check-in)</option>
+          <option value="🔋 ఫోన్ ఛార్జింగ్ పెట్టండి">🔋 ఫోన్ ఛార్జింగ్ పెట్టండి (Charging)</option>
+          <option value="custom">📝 స్వంత రిమైండర్ (Custom)</option>
+        </select>
+        <input type="text" id="drCustomTitle" placeholder="మీ రిమైండర్ పేరు రాయండి..." style="display:none; margin-bottom:8px;" />
+        <label style="font-size:11px; color:#fbcfe8; display:block; margin-bottom:4px;">సమయం — గంటలు & నిమిషాలు (HH:MM):</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:2px;">గంటలు (00-23)</span>
+            <input type="number" id="drHourInput" min="0" max="23" value="21" style="margin-bottom:0;" />
+          </div>
+          <div>
+            <span style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:2px;">నిమిషాలు (00-59)</span>
+            <input type="number" id="drMinInput" min="0" max="59" value="0" style="margin-bottom:0;" />
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#fbcfe8; margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="drSirenCheckbox" checked style="width:auto; margin:0;" />
+          <span>🚨 నిర్దిష్ట సమయానికి సైరన్ మోగేలా చేయండి</span>
+        </label>
+        <button type="button" class="primary-btn" onclick="addDailyReminder()">➕ రిమైండర్ యాడ్ చేయండి</button>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; color:#fbcfe8; margin-bottom:6px;">సేవ్ చేసిన డైలీ రిమైండర్స్:</div>
+      <div id="drListContainer" style="display:flex; flex-direction:column; gap:8px; font-size:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Office Safety Modal -->
+  <div class="modal" id="officeSafetyModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🏢 ఆఫీస్ సేఫ్టీ (Office Safety)</h3>
+        <button class="x-btn" onclick="closeModal('officeSafetyModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        మీ ఆఫీస్ HR, మేనేజర్ లేదా సహోద్యోగి నంబర్ సేవ్ చేసుకోండి మరియు ఆఫీస్ నుండి బయలుదేరినప్పుడు త్వరగా సమాచారం పంపండి.
+      </p>
+      <input type="text" id="offNameInput" placeholder="ఆఫీస్ కాంటాక్ట్ పేరు (ఉదా: Manager, HR)" />
+      <input type="tel" id="offPhoneInput" placeholder="ఆఫీస్ ఫోన్ నంబర్ (ఉదా: 9876543210)" />
+      <button class="primary-btn" style="background:linear-gradient(135deg,#0284c7,#0369a1); margin-bottom:8px;" onclick="saveOfficeSafety()">💾 ఆఫీస్ కాంటాక్ట్ సేవ్ చేయండి</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" onclick="sendOfficeDeparture('sms')" style="background:#2563eb; color:#fff; border:none; border-radius:10px; padding:10px; font-size:12px; font-weight:800; cursor:pointer;">🚶 ఆఫీస్ నుండి బయలుదేరాను (SMS)</button>
+        <button type="button" onclick="sendOfficeDeparture('wa')" style="background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-size:12px; font-weight:800; cursor:pointer;">💬 WhatsApp అలర్ట్</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strobe & Fake Call & Calc Overlays -->
+  <div id="strobeOverlay" onclick="stopStrobe()">
+    <span style="background:#000; color:#fff; padding:10px 18px; border-radius:10px; font-weight:700;">ట్యాప్ చేసి ఆపండి</span>
+  </div>
+
+  <div id="fakeCallOverlay">
+    <div>
+      <p id="fcStatusLabel" style="color:#c4b5c6; font-size:14px; font-weight:700;">Incoming Call...</p>
+      <h1 id="fcCallerDisplay" style="font-size:32px; margin-top:8px;">Amma ❤️</h1>
+      <p id="fcSubLabel" style="color:#fbcfe8; font-size:13px; margin-top:6px;">Mobile</p>
+      <div id="fcActiveBanner" style="display:none; margin-top:16px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.4); color:#86efac; padding:10px 14px; border-radius:14px; font-size:13px; font-weight:700;">
+        🎙️ కాల్ కనెక్ట్ అయింది — "హలో... నేను ఇప్పుడే వస్తున్నాను!" అని మాట్లాడవచ్చు
+      </div>
+    </div>
+    <div id="fcIncomingControls">
+      <div class="call-btns">
+        <div style="text-align:center;">
+          <button class="call-circle" style="background:#ef4444;" onclick="endFakeCall()">✕</button>
+          <div style="font-size:11px; color:#fca5a5; margin-top:6px;">Decline</div>
+        </div>
+        <div style="text-align:center;">
+          <button class="call-circle" style="background:#22c55e;" onclick="answerFakeCall()">📞</button>
+          <div style="font-size:11px; color:#86efac; margin-top:6px;">Lift / Answer</div>
+        </div>
+      </div>
+    </div>
+    <div id="fcConnectedControls" style="display:none; text-align:center; margin-bottom:24px;">
+      <button class="call-circle" style="background:#ef4444; width:74px; height:74px; margin:0 auto;" onclick="endFakeCall()">📴</button>
+      <div style="font-size:12px; color:#fca5a5; margin-top:8px; font-weight:700;">End Call (కాల్ కట్ చేయండి)</div>
+    </div>
+  </div>
+
+  <div id="calcMode">
+    <div class="calc-disp" id="calcDisp">0</div>
+    <div class="calc-grid">
+      <button class="ck fn" onclick="cClr()">C</button>
+      <button class="ck fn" onclick="cPr('(')">(</button>
+      <button class="ck fn" onclick="cPr(')')">)</button>
+      <button class="ck op" onclick="cPr('/')">÷</button>
+      <button class="ck" onclick="cPr('7')">7</button>
+      <button class="ck" onclick="cPr('8')">8</button>
+      <button class="ck" onclick="cPr('9')">9</button>
+      <button class="ck op" onclick="cPr('*')">×</button>
+      <button class="ck" onclick="cPr('4')">4</button>
+      <button class="ck" onclick="cPr('5')">5</button>
+      <button class="ck" onclick="cPr('6')">6</button>
+      <button class="ck op" onclick="cPr('-')">−</button>
+      <button class="ck" onclick="cPr('1')">1</button>
+      <button class="ck" onclick="cPr('2')">2</button>
+      <button class="ck" onclick="cPr('3')">3</button>
+      <button class="ck op" onclick="cPr('+')">+</button>
+      <button class="ck" onclick="cPr('0')" style="grid-column:span 2; border-radius:32px;">0</button>
+      <button class="ck" onclick="cPr('.')">.</button>
+      <button class="ck op" onclick="cEq()">=</button>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    (function attachEmbeddedManifest() {
+      try {
+        const manifestData = {"name": "Only Alert", "short_name": "Only Alert", "description": "Only Alert - Personal and Family Safety Application with SOS Siren, Live Location, Fake Call, and Daily Reminders.", "start_url": "./", "display": "standalone", "background_color": "#120612", "theme_color": "#140814", "orientation": "portrait", "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/1161/1161388.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}, {"src": "https://cdn-icons-png.flaticon.com/192/1161/1161388.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}]};
+        const blob = new Blob([JSON.stringify(manifestData, null, 2)], { type: 'application/manifest+json' });
+        const blobUrl = URL.createObjectURL(blob);
+        const linkEl = document.getElementById('dynamicManifestLink');
+        if (linkEl) {
+          linkEl.setAttribute('href', blobUrl);
+        }
+      } catch (e) {}
+    })();
+
+    function hideSplash() {
+      const sp = document.getElementById('splashScreen');
+      if (sp) sp.classList.add('hide');
+    }
+    setTimeout(hideSplash, 1400);
+
+    let lat = null, lng = null;
+
+    window.onload = () => {
+      renderContacts();
+      updateShakeButton();
+      refreshLocation();
+      document.getElementById('cabInput').value = localStorage.getItem('cabNo') || '';
+      if (localStorage.getItem('cabNo')) document.getElementById('cabSub').innerText = localStorage.getItem('cabNo');
+      document.getElementById('medName').value = localStorage.getItem('medName') || '';
+      document.getElementById('medBlood').value = localStorage.getItem('medBlood') || '';
+      document.getElementById('medNotes').value = localStorage.getItem('medNotes') || '';
+      document.getElementById('customSosInput').value = localStorage.getItem('customSos') || '';
+      document.getElementById('fcNameInput').value = localStorage.getItem('fcName') || 'Amma ❤️';
+      updateRingStatusUI();
+      initWaterReminder();
+      initDailyReminders();
+      initBatteryMonitor();
+      initJourneyNote();
+      initFirebaseCircleAuto();
+      const savedLang = localStorage.getItem('oaLang') || 'te';
+      document.getElementById('langSelect').value = savedLang;
+      applyLang(savedLang);
+      if ('serviceWorker' in navigator) {
+        try {
+          const swBlob = new Blob(["const CACHE_NAME = 'only-alert-single-v1';\nself.addEventListener('install', event => {\n  self.skipWaiting();\n});\nself.addEventListener('activate', event => {\n  event.waitUntil(self.clients.claim());\n});\nself.addEventListener('fetch', event => {\n  event.respondWith(\n    caches.match(event.request).then(cached => {\n      if (cached) return cached;\n      return fetch(event.request).then(resp => {\n        if (resp && resp.status === 200 && event.request.method === 'GET') {\n          const clone = resp.clone();\n          caches.open(CACHE_NAME).then(c => c.put(event.request, clone)).catch(() => {});\n        }\n        return resp;\n      }).catch(() => cached);\n    })\n  );\n});"], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch(e) {}
+      }
+    };
+
+    const TRANSLATIONS = {
+      te: {
+        heroSub: 'అత్యవసరమైతే SOS నొక్కండి — సైరన్ & లొకేషన్ అలర్ట్',
+        secCheckin: 'డైలీ చెక్-ఇన్ (Daily Status)',
+        secContacts: 'ఎమర్జెన్సీ కాంటాక్ట్స్',
+        secTools: 'సేఫ్టీ & డైలీ టూల్స్',
+        safePill: '✓ నేను సేఫ్',
+        btnSafe: "✅ నేను సేఫ్ (I'm Safe)",
+        btnWay: '🚶 బయలుదేరాను (On The Way)',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" వాయిస్ ట్రిగ్గర్: OFF',
+        voiceOn: '🎤 వింటోంది... ("Help me" అనండి)'
+      },
+      en: {
+        heroSub: 'Tap SOS in emergency — Siren & Location Alert',
+        secCheckin: 'DAILY CHECK-IN',
+        secContacts: 'EMERGENCY CONTACTS',
+        secTools: 'SAFETY & DAILY TOOLS',
+        safePill: '✓ I am Safe',
+        btnSafe: "✅ I'm Safe",
+        btnWay: '🚶 On The Way',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" Voice Trigger: OFF',
+        voiceOn: '🎤 Listening... (Say "Help me")'
+      },
+      hi: {
+        heroSub: 'आपातकाल में SOS दबाएं — सायरन और लोकेशन अलर्ट',
+        secCheckin: 'दैनिक चेक-इन (Daily Status)',
+        secContacts: 'आपातकालीन संपर्क',
+        secTools: 'सुरक्षा और दैनिक टूल्स',
+        safePill: '✓ मैं सुरक्षित हूँ',
+        btnSafe: '✅ मैं सुरक्षित हूँ',
+        btnWay: '🚶 रास्ते में हूँ',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" वॉइस ट्रिगर: OFF',
+        voiceOn: '🎤 सुन रहा है... ("Help me" बोलें)'
+      },
+      ta: {
+        heroSub: 'அவசரத்தில் SOS அழுத்தவும் — சைரன் & இருப்பிட எச்சரிக்கை',
+        secCheckin: 'தினசரி நிலை (Daily Status)',
+        secContacts: 'அவசர தொடர்புகள்',
+        secTools: 'பாதுகாப்பு & தினசரி கருவிகள்',
+        safePill: '✓ நான் பாதுகாப்பாக உள்ளேன்',
+        btnSafe: '✅ நான் பாதுகாப்பாக உள்ளேன்',
+        btnWay: '🚶 வந்து கொண்டிருக்கிறேன்',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" குரல் தூண்டி: OFF',
+        voiceOn: '🎤 கேட்கிறது... ("Help me" சொல்லவும்)'
+      },
+      kn: {
+        heroSub: 'ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ SOS ಒತ್ತಿರಿ — ಸೈರನ್ ಮತ್ತು ಸ್ಥಳ ಎಚ್ಚರಿಕೆ',
+        secCheckin: 'ದೈನಂದಿನ ಸ್ಥಿತಿ (Daily Status)',
+        secContacts: 'ತುರ್ತು ಸಂಪರ್ಕಗಳು',
+        secTools: 'ಸುರಕ್ಷತೆ ಮತ್ತು ದೈನಂದಿನ ಸಾಧನಗಳು',
+        safePill: '✓ ನಾನು ಸುರಕ್ಷಿತ',
+        btnSafe: '✅ ನಾನು ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆ',
+        btnWay: '🚶 ದಾರಿಯಲ್ಲಿದ್ದೇನೆ',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" ಧ್ವನಿ ಟ್ರಿಗರ್: OFF',
+        voiceOn: '🎤 ಕೇಳುತ್ತಿದೆ... ("Help me" ಹೇಳಿ)'
+      },
+      ml: {
+        heroSub: 'അടിയന്തര ഘട്ടത്തിൽ SOS അമർത്തുക — സൈറൺ & ലൊക്കേഷൻ അലേർട്ട്',
+        secCheckin: 'ദൈനംദിന സ്റ്റാറ്റസ് (Daily Status)',
+        secContacts: 'അടിയന്തര കോൺടാക്റ്റുകൾ',
+        secTools: 'സുരക്ഷാ & ദൈനംദിന ടൂളുകൾ',
+        safePill: '✓ ഞാൻ സുരക്ഷിതനാണ്',
+        btnSafe: '✅ ഞാൻ സുരക്ഷിതനാണ്',
+        btnWay: '🚶 വഴിയിലാണ്',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" വോയ്സ് ട്രിഗർ: OFF',
+        voiceOn: '🎤 കേൾക്കുന്നു... ("Help me" പറയുക)'
+      },
+      mr: {
+        heroSub: 'आणीबाणीत SOS दाबा — सायरन आणि लोकेशन अलर्ट',
+        secCheckin: 'दैनिक चेक-इन (Daily Status)',
+        secContacts: 'आपत्कालीन संपर्क',
+        secTools: 'सुरक्षा आणि दैनंदिन साधने',
+        safePill: '✓ मी सुरक्षित आहे',
+        btnSafe: '✅ मी सुरक्षित आहे',
+        btnWay: '🚶 वाटेत आहे',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" व्हॉइस ट्रिगर: OFF',
+        voiceOn: '🎤 ऐकत आहे... ("Help me" बोला)'
+      },
+      bn: {
+        heroSub: 'জরুরি অবস্থায় SOS চাপুন — সাইরেন এবং লোকেশন অ্যালার্ট',
+        secCheckin: 'দৈনিক চেক-ইন (Daily Status)',
+        secContacts: 'জরুরি যোগাযোগ',
+        secTools: 'নিরাপত্তা ও দৈনন্দিন টুলস',
+        safePill: '✓ আমি নিরাপদ',
+        btnSafe: '✅ আমি নিরাপদ আছি',
+        btnWay: '🚶 পথে আছি',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" ভয়েস ট্রিগার: OFF',
+        voiceOn: '🎤 শুনছে... ("Help me" বলুন)'
+      },
+      gu: {
+        heroSub: 'કટોકટીમાં SOS દબાવો — સાયરન અને લોકેશન એલર્ટ',
+        secCheckin: 'દૈનિક ચેક-ઇન (Daily Status)',
+        secContacts: 'કટોકટીના સંપર્કો',
+        secTools: 'સુરક્ષા અને દૈનિક સાધનો',
+        safePill: '✓ હું સુરક્ષિત છું',
+        btnSafe: '✅ હું સુરક્ષિત છું',
+        btnWay: '🚶 રસ્તામાં છું',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" વૉઇસ ટ્રિગર: OFF',
+        voiceOn: '🎤 સાંભળી રહ્યું છે... ("Help me" બોલો)'
+      },
+      pa: {
+        heroSub: 'ਐਮਰਜੈਂਸੀ ਵਿੱਚ SOS ਦਬਾਓ — ਸਾਇਰਨ ਅਤੇ ਲੋਕੇਸ਼ਨ ਅਲਰਟ',
+        secCheckin: 'ਰੋਜ਼ਾਨਾ ਚੈੱਕ-ਇਨ (Daily Status)',
+        secContacts: 'ਐਮਰਜੈਂਸੀ ਸੰਪਰਕ',
+        secTools: 'ਸੁਰੱਖਿਆ ਅਤੇ ਰੋਜ਼ਾਨਾ ਟੂਲ',
+        safePill: '✓ ਮੈਂ ਸੁਰੱਖਿਅਤ ਹਾਂ',
+        btnSafe: '✅ ਮੈਂ ਸੁਰੱਖਿਅਤ ਹਾਂ',
+        btnWay: '🚶 ਰਸਤੇ ਵਿੱਚ ਹਾਂ',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" ਵੌਇਸ ਟ੍ਰਿਗਰ: OFF',
+        voiceOn: '🎤 ਸੁਣ ਰਿਹਾ ਹੈ... ("Help me" ਬੋਲੋ)'
+      },
+      or: {
+        heroSub: 'ଜରୁରୀକାଳୀନ ପରିସ୍ଥିତିରେ SOS ଦବାନ୍ତୁ — ସାଇରନ୍ ଏବଂ ଲୋକେସନ୍ ଆଲର୍ଟ',
+        secCheckin: 'ଦୈନିକ ଚେକ୍-ଇନ୍ (Daily Status)',
+        secContacts: 'ଜରୁରୀକାଳୀନ ଯୋଗାଯୋଗ',
+        secTools: 'ସୁରକ୍ଷା ଏବଂ ଦୈନିକ ଉପକରଣ',
+        safePill: '✓ ମୁଁ ସୁରକ୍ଷିତ ଅଛି',
+        btnSafe: '✅ ମୁଁ ସୁରକ୍ଷିତ ଅଛି',
+        btnWay: '🚶 ବାଟରେ ଅଛି',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" ଭଏସ୍ ଟ୍ରିଗର: OFF',
+        voiceOn: '🎤 ଶୁଣୁଛି... ("Help me" କୁହନ୍ତୁ)'
+      },
+      ur: {
+        heroSub: 'ہنگامی حالت میں SOS دبائیں — سائرن اور لوکیشن الرٹ',
+        secCheckin: 'روزانہ چیک ان (Daily Status)',
+        secContacts: 'ہنگامی رابطے',
+        secTools: 'حفاظت اور روزمرہ کے ٹولز',
+        safePill: '✓ میں محفوظ ہوں',
+        btnSafe: '✅ میں محفوظ ہوں',
+        btnWay: '🚶 راستے میں ہوں',
+        btnWa: '💬 WhatsApp',
+        btnSms: '📩 SMS All',
+        btnPol: '🚓 Call 100 / 112',
+        voiceOff: '🎤 "Help me" وائس ٹرگر: OFF',
+        voiceOn: '🎤 سن رہا ہے... ("Help me" بولیں)'
+      }
+    };
+
+    const EXTRA_LABELS = {
+      te: {
+        fc: 'ఫేక్ కాల్', fcD: 'పేరు & రింగ్‌టోన్ సెట్ చేయండి',
+        st: 'స్క్రీన్ ఫ్లాష్', stD: 'చీకటి / సిగ్నల్ కోసం',
+        vr: 'వాయిస్ రికార్డ్', vrD: 'ఆడియో రికార్డర్',
+        ph: 'ఫోటో తీయండి', phD: 'కెమెరా / ఎవిడెన్స్ ఫోటో',
+        tm: 'సేఫ్టీ టైమర్', tmD: 'టైమర్ సెట్ చేయండి',
+        cb: 'క్యాబ్ / ఆటో నంబర్', cbD: 'వెహికల్ వివరాలు సేవ్ చేయండి',
+        md: 'మెడికల్ కార్డ్', mdD: 'బ్లడ్ గ్రూప్ & అలర్జీలు',
+        cm: 'స్వంత SOS మెసేజ్', cmD: 'మీ సొంత అలర్ట్ మెసేజ్',
+        calc: 'కాలిక్యులేటర్ మోడ్', calcD: 'సీక్రెట్ మోడ్ (112= / 911=)',
+        guides: 'భద్రత & ఫీచర్ గైడ్స్',
+        sg: 'భద్రత గైడ్', sgD: 'Safety Tips & Precautions',
+        fg: 'ఫీచర్ గైడ్', fgD: 'ప్రతి ఫీచర్ వివరణ',
+        toast: 'భాష తెలుగులోకి మారింది'
+      },
+      en: {
+        fc: 'Fake Call', fcD: 'Set caller name & ringtone',
+        st: 'Screen Flash', stD: 'For dark / emergency signal',
+        vr: 'Voice Record', vrD: 'Audio recorder',
+        ph: 'Take Photo', phD: 'Camera / evidence photo',
+        tm: 'Safety Timer', tmD: 'Set countdown timer',
+        cb: 'Cab / Auto No.', cbD: 'Save vehicle details',
+        md: 'Medical Card', mdD: 'Blood group & allergies',
+        cm: 'Custom SOS Msg', cmD: 'Your custom alert message',
+        calc: 'Calculator Mode', calcD: 'Secret mode (112= / 911=)',
+        guides: 'Safety & Feature Guides',
+        sg: 'Safety Guide', sgD: 'Safety Tips & Precautions',
+        fg: 'Feature Guide', fgD: 'Details of every feature',
+        toast: 'Language switched to English'
+      },
+      hi: {
+        fc: 'फेक कॉल', fcD: 'नाम और रिंगटोन सेट करें',
+        st: 'स्क्रीन फ्लैश', stD: 'अंधेरे / सिग्नल के लिए',
+        vr: 'वॉइस रिकॉर्ड', vrD: 'ऑडियो रिकॉर्डर',
+        ph: 'फोटो लें', phD: 'कैमरा / सबूत फोटो',
+        tm: 'सेफ्टी टाइमर', tmD: 'टाइमर सेट करें',
+        cb: 'कैब / ऑटो नंबर', cbD: 'वाहन विवरण सेव करें',
+        md: 'मेडिकल कार्ड', mdD: 'ब्लड ग्रुप और एलर्जी',
+        cm: 'कस्टम SOS मैसेज', cmD: 'आपका अपना अलर्ट संदेश',
+        calc: 'कैलकुलेटर मोड', calcD: 'सीक्रेट मोड (112= / 911=)',
+        guides: 'सुरक्षा और फीचर गाइड',
+        sg: 'सुरक्षा गाइड', sgD: 'सुरक्षा टिप्स और सावधानियां',
+        fg: 'फीचर गाइड', fgD: 'हर फीचर की जानकारी',
+        toast: 'भाषा हिन्दी में बदल गई'
+      },
+      ta: {
+        fc: 'போலி அழைப்பு', fcD: 'பெயர் & ரிங்டோன் அமைக்கவும்',
+        st: 'திரை ஃப்ளாஷ்', stD: 'இருட்டு / சிக்னலுக்காக',
+        vr: 'குரல் பதிவு', vrD: 'ஆடியோ ரெக்கார்டர்',
+        ph: 'புகைப்படம் எடு', phD: 'கேமரா / ஆதாரப் படம்',
+        tm: 'பாதுகாப்பு டைமர்', tmD: 'டைமர் அமைக்கவும்',
+        cb: 'கேப் / ஆட்டோ எண்', cbD: 'வாகன விவரங்களைச் சேமிக்கவும்',
+        md: 'மருத்துவ அட்டை', mdD: 'ரத்த வகை & அலர்ஜிகள்',
+        cm: 'தனிப்பயன் SOS செய்தி', cmD: 'உங்கள் அவசரச் செய்தி',
+        calc: 'கால்குலேட்டர் முறை', calcD: 'ரகசிய முறை (112= / 911=)',
+        guides: 'பாதுகாப்பு & வழிகாட்டிகள்',
+        sg: 'பாதுகாப்பு வழிகாட்டி', sgD: 'பாதுகாப்பு குறிப்புகள்',
+        fg: 'அம்ச வழிகாட்டி', fgD: 'ஒவ்வொரு அம்சத்தின் விளக்கம்',
+        toast: 'மொழி தமிழுக்கு மாற்றப்பட்டது'
+      },
+      kn: {
+        fc: 'ನಕಲಿ ಕರೆ', fcD: 'ಹೆಸರು ಮತ್ತು ರಿಂಗ್‌ಟೋನ್ ಹೊಂದಿಸಿ',
+        st: 'ಸ್ಕ್ರೀನ್ ಫ್ಲ್ಯಾಶ್', stD: 'ಕತ್ತಲೆ / ಸಿಗ್ನಲ್‌ಗಾಗಿ',
+        vr: 'ಧ್ವನಿ ರೆಕಾರ್ಡ್', vrD: 'ಆಡಿಯೋ ರೆಕಾರ್ಡರ್',
+        ph: 'ಫೋಟೋ ತೆಗೆಯಿರಿ', phD: 'ಕ್ಯಾಮೆರಾ / ಸಾಕ್ಷಿ ಫೋಟೋ',
+        tm: 'ಸುರಕ್ಷತಾ ಟೈಮರ್', tmD: 'ಟೈಮರ್ ಹೊಂದಿಸಿ',
+        cb: 'ಕ್ಯಾಬ್ / ಆಟೋ ಸಂಖ್ಯೆ', cbD: 'ವಾಹನದ ವಿವರ ಉಳಿಸಿ',
+        md: 'ವೈದ್ಯಕೀಯ ಕಾರ್ಡ್', mdD: 'ರಕ್ತದ ಗುಂಪು ಮತ್ತು ಅಲರ್ಜಿ',
+        cm: 'ಕಸ್ಟಮ್ SOS ಸಂದೇಶ', cmD: 'ನಿಮ್ಮ ಸ್ವಂತ ಎಚ್ಚರಿಕೆ ಸಂದೇಶ',
+        calc: 'ಕ್ಯಾಲ್ಕುಲೇಟರ್ ಮೋಡ್', calcD: 'ರಹಸ್ಯ ಮೋಡ್ (112= / 911=)',
+        guides: 'ಸುರಕ್ಷತೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶಿಗಳು',
+        sg: 'ಸುರಕ್ಷತಾ ಮಾರ್ಗದರ್ಶಿ', sgD: 'ಸುರಕ್ಷತಾ ಸಲಹೆಗಳು',
+        fg: 'ವೈಶಿಷ್ಟ್ಯ ಮಾರ್ಗದರ್ಶಿ', fgD: 'ಪ್ರತಿ ವೈಶಿಷ್ಟ್ಯದ ವಿವರಣೆ',
+        toast: 'ಭಾಷೆ ಕನ್ನಡಕ್ಕೆ ಬದಲಾಗಿದೆ'
+      },
+      ml: {
+        fc: 'വ്യാജ കോൾ', fcD: 'പേരും റിംഗ്‌ടോണും സജ്ജമാക്കുക',
+        st: 'സ്ക്രീൻ ഫ്ലാഷ്', stD: 'ഇരുട്ടിൽ / സിഗ്നലിനായി',
+        vr: 'വോയ്സ് റെക്കോർഡ്', vrD: 'ഓഡിയോ റെക്കോർഡർ',
+        ph: 'ഫോട്ടോ എടുക്കുക', phD: 'ക്യാമറ / തെളിവ് ഫോട്ടോ',
+        tm: 'സേഫ്റ്റി ടൈമർ', tmD: 'ടൈമർ സജ്ജമാക്കുക',
+        cb: 'ക്യാബ് / ഓട്ടോ നമ്പർ', cbD: 'വാഹന വിവരങ്ങൾ സേവ് ചെയ്യുക',
+        md: 'മെഡിക്കൽ കാർഡ്', mdD: 'രക്തഗ്രൂപ്പും അലർജികളും',
+        cm: 'കസ്റ്റം SOS സന്ദേശം', cmD: 'നിങ്ങളുടെ അലേർട്ട് സന്ദേശം',
+        calc: 'കാൽക്കുലേറ്റർ മോഡ്', calcD: 'രഹസ്യ മോഡ് (112= / 911=)',
+        guides: 'സുരക്ഷാ & ഫീച്ചർ ഗൈഡുകൾ',
+        sg: 'സുരക്ഷാ ഗൈഡ്', sgD: 'സുരക്ഷാ നിർദ്ദേശങ്ങൾ',
+        fg: 'ഫീച്ചർ ഗൈഡ്', fgD: 'ഓരോ ഫീച്ചറിന്റെയും വിവരണം',
+        toast: 'ഭാഷ മലയാളത്തിലേക്ക് മാറ്റി'
+      },
+      mr: {
+        fc: 'फेक कॉल', fcD: 'नाव आणि रिंगटोन सेट करा',
+        st: 'स्क्रीन फ्लॅश', stD: 'अंधार / सिग्नलसाठी',
+        vr: 'व्हॉइस रेकॉर्ड', vrD: 'ऑडिओ रेकॉर्डर',
+        ph: 'फोटो काढा', phD: 'कॅमेरा / पुरावा फोटो',
+        tm: 'सेफ्टी टाइमर', tmD: 'टाइमर सेट करा',
+        cb: 'कॅब / ऑटो नंबर', cbD: 'वाहनाची माहिती सेव्ह करा',
+        md: 'मेडिकल कार्ड', mdD: 'ब्लड ग्रुप आणि ॲलर्जी',
+        cm: 'कस्टम SOS मेसेज', cmD: 'तुमचा स्वतःचा अलर्ट मेसेज',
+        calc: 'कॅल्क्युलेटर मोड', calcD: 'सीक्रेट मोड (112= / 911=)',
+        guides: 'सुरक्षा आणि फीचर गाईड',
+        sg: 'सुरक्षा गाईड', sgD: 'सुरक्षा टिप्स आणि खबरदारी',
+        fg: 'फीचर गाईड', fgD: 'प्रत्येक फीचरची माहिती',
+        toast: 'भाषा मराठीत बदलली'
+      },
+      bn: {
+        fc: 'ফেক কল', fcD: 'নাম ও রিংটোন সেট করুন',
+        st: 'স্ক্রিন ফ্ল্যাশ', stD: 'অন্ধকার / সিগন্যালের জন্য',
+        vr: 'ভয়েস রেকর্ড', vrD: 'অডিও রেকর্ডার',
+        ph: 'ফটো তুলুন', phD: 'ক্যামেরা / প্রমাণ ফটো',
+        tm: 'সেফটি টাইমার', tmD: 'টাইমার সেট করুন',
+        cb: 'ক্যাব / অটো নম্বর', cbD: 'গাড়ির তথ্য সেভ করুন',
+        md: 'মেডিকেল কার্ড', mdD: 'ব্লাড গ্রুপ ও অ্যালার্জি',
+        cm: 'কাস্টম SOS মেসেজ', cmD: 'আপনার নিজস্ব অ্যালার্ট বার্তা',
+        calc: 'ক্যালকুলেটর মোড', calcD: 'সিক্রেট মোড (112= / 911=)',
+        guides: 'নিরাপত্তা ও ফিচার গাইড',
+        sg: 'নিরাপত্তা গাইড', sgD: 'নিরাপত্তা টিপস ও সতর্কতা',
+        fg: 'ফিচার গাইড', fgD: 'প্রতিটি ফিচারের বিবরণ',
+        toast: 'ভাষা বাংলায় পরিবর্তিত হয়েছে'
+      },
+      gu: {
+        fc: 'ફેક કૉલ', fcD: 'નામ અને રિંગટોન સેટ કરો',
+        st: 'સ્ક્રીન ફ્લૅશ', stD: 'અંધારા / સિગ્નલ માટે',
+        vr: 'વૉઇસ રેકોર્ડ', vrD: 'ઑડિયો રેકોર્ડર',
+        ph: 'ફોટો લો', phD: 'કૅમેરા / પુરાવા ફોટો',
+        tm: 'સેફ્ટી ટાઈમર', tmD: 'ટાઈમર સેટ કરો',
+        cb: 'કૅબ / ઑટો નંબર', cbD: 'વાહનની વિગતો સેવ કરો',
+        md: 'મેડિકલ કાર્ડ', mdD: 'બ્લડ ગ્રુપ અને એલર્જી',
+        cm: 'કસ્ટમ SOS મેસેજ', cmD: 'તમારો પોતાનો અલર્ટ મેસેજ',
+        calc: 'કૅલ્ક્યુલેટર મોડ', calcD: 'સીક્રેટ મોડ (112= / 911=)',
+        guides: 'સુરક્ષા અને ફીચર ગાઇડ',
+        sg: 'સુરક્ષા ગાઇડ', sgD: 'સુરક્ષા ટિપ્સ અને સાવચેતી',
+        fg: 'ફીચર ગાઇડ', fgD: 'દરેક ફીચરની વિગત',
+        toast: 'ભાષા ગુજરાતીમાં બદલાઈ'
+      },
+      pa: {
+        fc: 'ਫੇਕ ਕਾਲ', fcD: 'ਨਾਮ ਅਤੇ ਰਿੰਗਟੋਨ ਸੈੱਟ ਕਰੋ',
+        st: 'ਸਕਰੀਨ ਫਲੈਸ਼', stD: 'ਹਨੇਰੇ / ਸਿਗਨਲ ਲਈ',
+        vr: 'ਵੌਇਸ ਰਿਕਾਰਡ', vrD: 'ਆਡੀਓ ਰਿਕਾਰਡਰ',
+        ph: 'ਫੋਟੋ ਲਓ', phD: 'ਕੈਮਰਾ / ਸਬੂਤ ਫੋਟੋ',
+        tm: 'ਸੇਫਟੀ ਟਾਈਮਰ', tmD: 'ਟਾਈਮਰ ਸੈੱਟ ਕਰੋ',
+        cb: 'ਕੈਬ / ਆਟੋ ਨੰਬਰ', cbD: 'ਵਾਹਨ ਦੇ ਵੇਰਵੇ ਸੇਵ ਕਰੋ',
+        md: 'ਮੈਡੀਕਲ ਕਾਰਡ', mdD: 'ਬਲੱਡ ਗਰੁੱਪ ਅਤੇ ਐਲਰਜੀ',
+        cm: 'ਕਸਟਮ SOS ਸੁਨੇਹਾ', cmD: 'ਤੁਹਾਡਾ ਆਪਣਾ ਅਲਰਟ ਸੁਨੇਹਾ',
+        calc: 'ਕੈਲਕੁਲੇਟਰ ਮੋਡ', calcD: 'ਸੀਕ੍ਰੇਟ ਮੋਡ (112= / 911=)',
+        guides: 'ਸੁਰੱਖਿਆ ਅਤੇ ਫੀਚਰ ਗਾਈਡ',
+        sg: 'ਸੁਰੱਖਿਆ ਗਾਈਡ', sgD: 'ਸੁਰੱਖਿਆ ਸੁਝਾਅ ਅਤੇ ਸਾਵਧਾਨੀਆਂ',
+        fg: 'ਫੀਚਰ ਗਾਈਡ', fgD: 'ਹਰ ਫੀਚਰ ਦਾ ਵੇਰਵਾ',
+        toast: 'ਭਾਸ਼ਾ ਪੰਜਾਬੀ ਵਿੱਚ ਬਦਲ ਗਈ'
+      },
+      or: {
+        fc: 'ଫେକ୍ କଲ୍', fcD: 'ନାମ ଏବଂ ରିଙ୍ଗଟୋନ୍ ସେଟ୍ କରନ୍ତୁ',
+        st: 'ସ୍କ୍ରିନ୍ ଫ୍ଲାଶ୍', stD: 'ଅନ୍ଧାର / ସିଗ୍ନାଲ୍ ପାଇଁ',
+        vr: 'ଭଏସ୍ ରେକର୍ଡ', vrD: 'ଅଡିଓ ରେକର୍ଡର୍',
+        ph: 'ଫଟୋ ନିଅନ୍ତୁ', phD: 'କ୍ୟାମେରା / ପ୍ରମାଣ ଫଟୋ',
+        tm: 'ସେଫ୍ଟି ଟାଇମର୍', tmD: 'ଟାଇମର୍ ସେଟ୍ କରନ୍ତୁ',
+        cb: 'କ୍ୟାବ୍ / ଅଟୋ ନମ୍ବର', cbD: 'ଗାଡ଼ି ବିବରଣୀ ସେଭ୍ କରନ୍ତୁ',
+        md: 'ମେଡିକାଲ୍ କାର୍ଡ', mdD: 'ବ୍ଲଡ୍ ଗ୍ରୁପ୍ ଏବଂ ଆଲର୍ଜି',
+        cm: 'କଷ୍ଟମ୍ SOS ମେସେଜ୍', cmD: 'ଆପଣଙ୍କ ନିଜସ୍ୱ ଆଲର୍ଟ ମେସେଜ୍',
+        calc: 'କ୍ୟାଲକୁଲେଟର୍ ମୋଡ୍', calcD: 'ସିକ୍ରେଟ୍ ମୋଡ୍ (112= / 911=)',
+        guides: 'ସୁରକ୍ଷା ଏବଂ ଫିଚର୍ ଗାଇଡ୍',
+        sg: 'ସୁରକ୍ଷା ଗାଇଡ୍', sgD: 'ସୁରକ୍ଷା ଟିପ୍ସ ଏବଂ ସତର୍କତା',
+        fg: 'ଫିଚର୍ ଗାଇଡ୍', fgD: 'ପ୍ରତ୍ୟେକ ଫିଚର୍ ବିବରଣୀ',
+        toast: 'ଭାଷା ଓଡ଼ିଆକୁ ବଦଳାଯାଇଛି'
+      },
+      ur: {
+        fc: 'فیک کال', fcD: 'نام اور رنگ ٹون سیٹ کریں',
+        st: 'اسکرین فلیش', stD: 'اندھیرے / سگنل کے لیے',
+        vr: 'وائس ریکارڈ', vrD: 'آڈیو ریکارڈر',
+        ph: 'فوٹو لیں', phD: 'کیمرہ / ثبوت فوٹو',
+        tm: 'سیفٹی ٹائمر', tmD: 'ٹائمر سیٹ کریں',
+        cb: 'کیب / آٹو نمبر', cbD: 'گاڑی کی تفصیلات محفوظ کریں',
+        md: 'میڈیکل کارڈ', mdD: 'بلڈ گروپ اور الرجی',
+        cm: 'کسٹم SOS پیغام', cmD: 'آپ کا اپنا الرٹ پیغام',
+        calc: 'کیلکولیٹر موڈ', calcD: 'سیکریٹ موڈ (112= / 911=)',
+        guides: 'حفاظت اور فیچر گائیڈ',
+        sg: 'حفاظتی گائیڈ', sgD: 'حفاظتی مشورے اور احتیاط',
+        fg: 'فیچر گائیڈ', fgD: 'ہر فیچر کی تفصیل',
+        toast: 'زبان تبدیل ہو گئی'
+      }
+    };
+
+    function applyLang(lang, notify = false) {
+      localStorage.setItem('oaLang', lang);
+      const t = TRANSLATIONS[lang] || TRANSLATIONS.te;
+      const ex = EXTRA_LABELS[lang] || EXTRA_LABELS.te;
+      document.getElementById('heroSub').innerText = t.heroSub;
+      document.getElementById('secCheckin').innerText = t.secCheckin;
+      document.getElementById('secContacts').innerText = t.secContacts;
+      document.getElementById('secTools').innerText = t.secTools;
+      document.querySelector('.safe-pill').innerText = t.safePill;
+      document.querySelector('.btn-safe-daily').innerText = t.btnSafe;
+      document.querySelector('.btn-way-daily').innerText = t.btnWay;
+      document.querySelector('.btn-wa').innerText = t.btnWa;
+      document.querySelector('.btn-sms').innerText = t.btnSms;
+      document.querySelector('.btn-pol').innerText = t.btnPol;
+
+      document.getElementById('fcTitle').innerText = ex.fc;
+      document.getElementById('fcDesc').innerText = ex.fcD;
+      document.getElementById('stTitle').innerText = ex.st;
+      document.getElementById('stDesc').innerText = ex.stD;
+      document.getElementById('vrTitle').innerText = ex.vr;
+      document.getElementById('vrDesc').innerText = ex.vrD;
+      document.getElementById('phTitle').innerText = ex.ph;
+      document.getElementById('phDesc').innerText = ex.phD;
+      document.getElementById('tmTitle').innerText = ex.tm;
+      if (!tInt) document.getElementById('timerSub').innerText = ex.tmD;
+      document.getElementById('cbTitle').innerText = ex.cb;
+      if (!localStorage.getItem('cabNo')) document.getElementById('cabSub').innerText = ex.cbD;
+      document.getElementById('mdTitle').innerText = ex.md;
+      document.getElementById('mdDesc').innerText = ex.mdD;
+      document.getElementById('cmTitle').innerText = ex.cm;
+      document.getElementById('cmDesc').innerText = ex.cmD;
+      document.getElementById('calcCardTitle').innerText = ex.calc;
+      document.getElementById('calcCardDesc').innerText = ex.calcD;
+      document.getElementById('secGuides').innerText = ex.guides;
+      document.getElementById('sgTitle').innerText = ex.sg;
+      document.getElementById('sgDesc').innerText = ex.sgD;
+      document.getElementById('fgTitle').innerText = ex.fg;
+      document.getElementById('fgDesc').innerText = ex.fgD;
+
+      if (!vtOn) document.getElementById('voiceStatus').innerText = t.voiceOff;
+      else document.getElementById('voiceStatus').innerText = t.voiceOn;
+      if (notify) showToast('🌐 ' + ex.toast);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 4500);
+    }
+
+    function openModal(id) {
+      if (arguments[0] === "quickCallModal") { renderQuickCallContacts(); } document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function scrollTopHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function getContacts() {
+      try { return JSON.parse(localStorage.getItem('oaContacts') || '[]'); } catch { return []; }
+    }
+
+    function addContact() {
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const cleanPhone = phone.replace(/[^0-9+]/g, '');
+      if (!/^\+?[0-9]{7,15}$/.test(cleanPhone)) { alert('సరైన ఫోన్ నంబర్ ఇవ్వండి (7–15 అంకెలు).'); return; }
+      const list = getContacts();
+      if (list.length >= 20) { alert('గరిష్ఠంగా 20 ఎమర్జెన్సీ కాంటాక్ట్స్ మాత్రమే సేవ్ చేయవచ్చు.'); return; }
+      if (list.some(c => c.phone === cleanPhone)) { alert('ఈ ఫోన్ నంబర్ ఇప్పటికే సేవ్ అయింది.'); return; }
+      list.push({ name: name || 'Contact', phone: cleanPhone });
+      localStorage.setItem('oaContacts', JSON.stringify(list));
+      document.getElementById('cName').value = '';
+      document.getElementById('cPhone').value = '';
+      renderContacts();
+      showToast('✅ కాంటాక్ట్ సేవ్ అయింది!');
+    }
+
+    function removeContact(idx) {
+      const list = getContacts();
+      list.splice(idx, 1);
+      localStorage.setItem('oaContacts', JSON.stringify(list));
+      renderContacts();
+    }
+
+    function renderContacts() {
+      const list = getContacts();
+      const strip = document.getElementById('contactsList');
+      const modalList = document.getElementById('savedContactsList');
+      const countLabel = document.getElementById('contactCountLabel');
+      if (countLabel) countLabel.innerText = `${list.length}/20 కాంటాక్ట్స్`;
+      if (!list.length) {
+        strip.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px;">+ Add / Edit నొక్కి బంధువుల నంబర్లు సేవ్ చేయండి.</div>';
+        modalList.innerHTML = '';
+        return;
+      }
+      strip.innerHTML = list.map(c => `
+        <div class="c-chip" onclick="window.open('tel:${c.phone}','_self')">
+          <div class="c-avatar">${(c.name || 'C')[0].toUpperCase()}</div>
+          <div class="c-name">${c.name}</div>
+          <div class="c-num">${c.phone}</div>
+        </div>
+      `).join('');
+
+      modalList.innerHTML = list.map((c, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <span><b>${c.name}</b> — ${c.phone}</span>
+          <button onclick="removeContact(${i})" style="background:none; border:none; color:#fb7185; font-weight:bold; cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function refreshLocation() {
+      const el = document.getElementById('locStatus');
+      if (!navigator.geolocation) { el.innerText = '📍 GPS సపోర్ట్ లేదు'; return; }
+      navigator.geolocation.getCurrentPosition(p => {
+        lat = p.coords.latitude.toFixed(6);
+        lng = p.coords.longitude.toFixed(6);
+        el.innerText = `📍 లైవ్ లొకేషన్: ${lat}, ${lng}`;
+      }, () => {
+        el.innerText = '📍 లొకేషన్ పర్మిషన్ ఇవ్వండి';
+      });
+    }
+
+    function playSilentConfirmSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(520, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.19);
+        setTimeout(() => { ctx.close().catch(() => {}); }, 250);
+      } catch (e) {}
+    }
+
+    let silentSirenMode = false;
+    function toggleSilentSirenMode() {
+      silentSirenMode = !silentSirenMode;
+      showToast(silentSirenMode ? '🔇 Silent Siren Sound: ON (తక్కువ సౌండ్)' : '🔊 Normal Siren Sound: ON');
+    }
+
+    let audioCtx, osc, osc2, gainNode, sirenTimer, sirenOn = false;
+    function toggleSiren() {
+      const btn = document.getElementById('sosBtn');
+      const st = document.getElementById('sirenState');
+      if (!sirenOn) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          osc = audioCtx.createOscillator();
+          osc2 = audioCtx.createOscillator();
+          gainNode = audioCtx.createGain();
+          osc.type = silentSirenMode ? 'sine' : 'sawtooth';
+          osc2.type = silentSirenMode ? 'sine' : 'triangle';
+          gainNode.gain.value = silentSirenMode ? 0.03 : 0.42;
+          const now = audioCtx.currentTime;
+          osc.frequency.setValueAtTime(silentSirenMode ? 520 : 620, now);
+          osc2.frequency.setValueAtTime(silentSirenMode ? 530 : 930, now);
+          osc.connect(gainNode);
+          osc2.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          osc.start(now);
+          osc2.start(now);
+
+          let step = 0;
+          sirenTimer = setInterval(() => {
+            if (!audioCtx || !osc || !osc2) return;
+            const t = audioCtx.currentTime;
+            if (silentSirenMode) {
+              const f = (step % 2 === 0) ? 640 : 460;
+              osc.frequency.setTargetAtTime(f, t, 0.08);
+              osc2.frequency.setTargetAtTime(f * 1.02, t, 0.08);
+            } else {
+              // Movie-style rising & falling siren sweep
+              const isHigh = (step % 2 === 0);
+              osc.frequency.linearRampToValueAtTime(isHigh ? 1240 : 580, t + 0.28);
+              osc2.frequency.linearRampToValueAtTime(isHigh ? 880 : 420, t + 0.28);
+            }
+            step++;
+          }, silentSirenMode ? 480 : 300);
+        } catch(e) {}
+        sirenOn = true;
+        btn.classList.add('active');
+        st.innerText = 'SIREN ON';
+        if (!silentSirenMode) {
+          document.body.classList.add('siren-movie-flash');
+        }
+
+        playSilentConfirmSound();
+        showToast('🚨 ఎమర్జెన్సీ అలారం ON. SOS మెసేజ్ పంపడానికి SOS బటన్ ఉపయోగించండి.');
+      } else {
+        clearInterval(sirenTimer);
+        if (osc) { try { osc.stop(); } catch(e) {} osc = null; }
+        if (osc2) { try { osc2.stop(); } catch(e) {} osc2 = null; }
+        if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
+        sirenOn = false;
+        btn.classList.remove('active');
+        st.innerText = 'SIREN OFF';
+        document.body.classList.remove('siren-movie-flash');
+      }
+    }
+
+    function buildAlertMsgText() {
+      const custom = (localStorage.getItem('customSos') || '').trim();
+      const base = custom || '🚨 EMERGENCY! నాకు సహాయం కావాలి. ఇది Only Alert యాప్ నుండి వచ్చిన అత్యవసర అలర్ట్ — దయచేసి వెంటనే కాల్ చేయండి.';
+      const loc = (lat && lng) ? `\n📍 నా లొకేషన్: https://maps.google.com/?q=${lat},${lng}` : '\n📍 లొకేషన్ అందుబాటులో లేదు.';
+      return `${base}${loc}\n(Only Alert)`;
+    }
+
+    function buildAlertMsg() { return encodeURIComponent(buildAlertMsgText()); }
+
+    function openSmsComposer(phones, message) {
+      const validPhones = [...new Set((phones || []).map(p => String(p || '').replace(/[^0-9+]/g, '')).filter(Boolean))];
+      if (!validPhones.length) { alert('ఎమర్జెన్సీ కాంటాక్ట్స్ సేవ్ చేయండి.'); openModal('contactModal'); return; }
+      // Android commonly accepts semicolon-separated recipients. The user reviews/sends in their SMS app.
+      const uri = `sms:${validPhones.join(';')}?body=${encodeURIComponent(message)}`;
+      window.location.href = uri;
+    }
+
+    function getFreshLocation() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) { resolve(false); return; }
+        navigator.geolocation.getCurrentPosition(p => {
+          lat = Number(p.coords.latitude).toFixed(6);
+          lng = Number(p.coords.longitude).toFixed(6);
+          const el = document.getElementById('locStatus');
+          if (el) el.innerText = `📍 లైవ్ లొకేషన్: ${lat}, ${lng}`;
+          resolve(true);
+        }, () => resolve(false), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      });
+    }
+
+    async function triggerSOS(source = 'button') {
+      if (!sirenOn) toggleSiren();
+      const list = getContacts();
+      if (!list.length) {
+        alert('ముందుగా 1 నుంచి 20 వరకు ఎమర్జెన్సీ కాంటాక్ట్స్ సేవ్ చేయండి.');
+        openModal('contactModal');
+        return;
+      }
+      showToast('📍 తాజా GPS లొకేషన్ తీసుకుంటోంది...');
+      await getFreshLocation();
+      const msg = buildAlertMsgText();
+      // Native Android bridge: sends a group push alert when configured in the APK.
+      // SMS remains available as a fallback for saved phone contacts.
+      try {
+        const nativeBridge = window.OnlyAlertAndroid;
+        if (nativeBridge && typeof nativeBridge.sendGroupSOS === 'function') {
+          nativeBridge.sendGroupSOS(JSON.stringify({
+            message: msg,
+            latitude: lat || '',
+            longitude: lng || '',
+            source: source
+          }));
+        }
+      } catch (e) { console.warn('Native group SOS bridge unavailable', e); }
+      showToast(`🚨 SOS సిద్ధం: ${list.length} కాంటాక్ట్స్. SMS యాప్‌లో చూసి Send నొక్కండి.`);
+      openSmsComposer(list.map(c => c.phone), msg);
+    }
+
+    function sendAlert(type) {
+      const list = getContacts();
+      if (!list.length) {
+        alert('దయచేసి ముందుగా Emergency Contact లో నంబర్లు సేవ్ చేయండి!');
+        openModal('contactModal');
+        return;
+      }
+      getFreshLocation().then(() => {
+        const msg = buildAlertMsgText();
+        if (type === 'wa') {
+          const phone = list[0].phone.replace(/^\+/, '');
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+          showToast('✅ WhatsApp మెసేజ్ సిద్ధమైంది.');
+        } else {
+          showToast(`📩 ${list.length} మందికి SMS సిద్ధమైంది. Send నొక్కండి.`);
+          openSmsComposer(list.map(c => c.phone), msg);
+        }
+      });
+    }
+
+    function sendDailyStatus(statusText) {
+      const list = getContacts();
+      if (!list.length) {
+        alert('దయచేసి ముందుగా Emergency Contact లో నంబర్లు సేవ్ చేయండి!');
+        openModal('contactModal');
+        return;
+      }
+      getFreshLocation().then(() => {
+        const loc = (lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+        const msg = `Only Alert Update: ${statusText}${loc}`;
+        showToast(`✅ ${list.length} మందికి సేఫ్టీ అప్‌డేట్ సిద్ధమైంది.`);
+        openSmsComposer(list.map(c => c.phone), msg);
+      });
+    }
+
+    function sendSafeCheckin() {
+      sendDailyStatus('✅ నేను సురక్షితంగా ఉన్నాను (I am Safe).');
+    }
+
+    function callPolice() { window.location.href = 'tel:112'; }
+
+    function sendSosAllInstant() { triggerSOS('instant'); }
+
+    // Shake-to-SOS: works only while this page/WebView is active; background detection needs native Android service.
+    let shakeEnabled = localStorage.getItem('oaShakeSOS') === 'true';
+    let lastShakeAt = 0, shakeSamples = [];
+    function updateShakeButton() {
+      const b = document.getElementById('shakeToggleBtn');
+      if (b) {
+        b.innerText = shakeEnabled ? '📳 Shake SOS: ON' : '📳 Shake SOS: OFF';
+        b.style.background = shakeEnabled ? '#991b1b' : '#334155';
+      }
+    }
+    async function toggleShakeSOS() {
+      if (!shakeEnabled && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const permission = await DeviceMotionEvent.requestPermission();
+          if (permission !== 'granted') { alert('Motion సెన్సార్ అనుమతి ఇవ్వలేదు.'); return; }
+        } catch (e) { alert('Shake SOS సెన్సార్ అందుబాటులో లేదు.'); return; }
+      }
+      shakeEnabled = !shakeEnabled;
+      localStorage.setItem('oaShakeSOS', String(shakeEnabled));
+      // Android APK bridge starts/stops the native foreground shake-monitoring service.
+      try {
+        const nativeBridge = window.OnlyAlertAndroid;
+        if (nativeBridge && typeof nativeBridge.setShakeSOSEnabled === 'function') {
+          nativeBridge.setShakeSOSEnabled(shakeEnabled);
+        }
+      } catch (e) { console.warn('Native shake service bridge unavailable', e); }
+      updateShakeButton();
+      showToast(shakeEnabled ? '📳 Shake SOS ON. ఫోన్ బలంగా షేక్ చేస్తే SOS ప్రారంభమవుతుంది.' : '📳 Shake SOS OFF');
+    }
+    window.addEventListener('devicemotion', event => {
+      if (!shakeEnabled || !event.accelerationIncludingGravity) return;
+      const a = event.accelerationIncludingGravity;
+      const magnitude = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
+      const now = Date.now();
+      shakeSamples.push(magnitude);
+      if (shakeSamples.length > 4) shakeSamples.shift();
+      const peak = Math.max(...shakeSamples);
+      if (peak > 25 && now - lastShakeAt > 15000) {
+        lastShakeAt = now;
+        shakeSamples = [];
+        if (confirm('📳 Shake SOS గుర్తించబడింది. అత్యవసర SOS మెసేజ్ సిద్ధం చేయాలా?')) triggerSOS('shake');
+      }
+    }, { passive: true });
+
+    // A browser page cannot directly control camera LED. Android WebView can expose OnlyAlertAndroid.toggleFlashlight().
+    let flashlightOn = false;
+    function toggleFlashlight() {
+      const nativeBridge = window.OnlyAlertAndroid;
+      if (nativeBridge && typeof nativeBridge.toggleFlashlight === 'function') {
+        try { flashlightOn = !flashlightOn; nativeBridge.toggleFlashlight(flashlightOn); showToast(flashlightOn ? '🔦 Flashlight ON' : '🔦 Flashlight OFF'); return; }
+        catch (e) { flashlightOn = false; }
+      }
+      showToast('ఈ APKలో LED ఫ్లాష్‌లైట్ కోసం Android native bridge అవసరం. ప్రస్తుతం స్క్రీన్ ఫ్లాష్ తెరుస్తోంది.');
+      startStrobe();
+    }
+
+    updateShakeButton();
+    // Restore native background shake monitoring when the WebView reloads.
+    try {
+      const nativeBridge = window.OnlyAlertAndroid;
+      if (shakeEnabled && nativeBridge && typeof nativeBridge.setShakeSOSEnabled === 'function') {
+        nativeBridge.setShakeSOSEnabled(true);
+      }
+    } catch (e) { console.warn('Could not restore native shake service', e); }
+
+    // Voice Trigger ("Help me") -> Siren + Message to all relatives + confirmation
+    let recSpeech, vtOn = false;
+    function toggleVoiceTrigger() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('దయచేసి Chrome బ్రౌజర్ వాడండి.'); return; }
+      const bar = document.getElementById('voiceBar');
+      const st = document.getElementById('voiceStatus');
+      const btn = document.getElementById('voiceBtn');
+      if (!vtOn) {
+        recSpeech = new SR();
+        recSpeech.continuous = true;
+        recSpeech.interimResults = true;
+        recSpeech.lang = 'en-IN';
+        recSpeech.onresult = e => {
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const txt = e.results[i][0].transcript.toLowerCase();
+            if (txt.includes('help me') || txt.includes('help')) {
+              if (!sirenOn) toggleSiren();
+              sendAlert('sms');
+              showToast('🚨 సైరన్ మోగింది & బంధువులందరికీ మెసేజ్ వెళ్ళింది!');
+              toggleVoiceTrigger();
+            }
+          }
+        };
+        recSpeech.onend = () => { if (vtOn) recSpeech.start(); };
+        recSpeech.start();
+        vtOn = true;
+        bar.classList.add('listening');
+        st.innerText = '🎤 వింటోంది... ("Help me" అనండి)';
+        btn.innerText = 'OFF';
+      } else {
+        vtOn = false;
+        if (recSpeech) recSpeech.stop();
+        bar.classList.remove('listening');
+        st.innerText = '🎤 "Help me" వాయిస్ ట్రిగ్గర్: OFF';
+        btn.innerText = 'ON';
+      }
+    }
+
+    let strobeTimer;
+    function startStrobe() {
+      const el = document.getElementById('strobeOverlay');
+      el.style.display = 'flex';
+      let w = true;
+      strobeTimer = setInterval(() => { el.style.background = w ? '#000' : '#fff'; w = !w; }, 100);
+    }
+    function stopStrobe() { clearInterval(strobeTimer); document.getElementById('strobeOverlay').style.display = 'none'; }
+
+    let fcRingInt, fcCtx, fcCustomAudio = null, fcSessionRingUrl = null;
+
+    function updateRingStatusUI() {
+      const el = document.getElementById('fcRingStatus');
+      if (!el) return;
+      const savedName = localStorage.getItem('fcRingName');
+      if (fcSessionRingUrl || localStorage.getItem('fcRingData')) {
+        el.innerText = '✅ ' + (savedName || 'కస్టమ్ రింగ్‌టోన్ సిద్ధంగా ఉంది');
+      } else {
+        el.innerText = 'డిఫాల్ట్ రింగ్‌టోన్';
+      }
+    }
+
+    function handleCustomRingtone(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      fcSessionRingUrl = URL.createObjectURL(file);
+      localStorage.setItem('fcRingName', file.name);
+      if (file.size <= 2 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            localStorage.setItem('fcRingData', reader.result);
+          } catch (e) {}
+          updateRingStatusUI();
+          showToast('🎵 స్వంత రింగ్‌టోన్ సేవ్ అయింది!');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        updateRingStatusUI();
+        showToast('🎵 రింగ్‌టోన్ సెట్ అయింది (పెద్ద ఫైల్ కాబట్టి ఈ సెషన్‌కు మాత్రమే ఉంటుంది)');
+      }
+    }
+
+    function clearCustomRingtone() {
+      fcSessionRingUrl = null;
+      localStorage.removeItem('fcRingData');
+      localStorage.removeItem('fcRingName');
+      const inp = document.getElementById('fcRingFile');
+      if (inp) inp.value = '';
+      updateRingStatusUI();
+      showToast('డిఫాల్ట్ రింగ్‌టోన్‌కు మార్చబడింది');
+    }
+
+    function saveAndStartFakeCall() {
+      const name = document.getElementById('fcNameInput').value.trim() || 'Amma ❤️';
+      localStorage.setItem('fcName', name);
+      closeModal('fakeCallModal');
+      startFakeCall();
+    }
+
+    let fcCallTimerInt = null;
+    let fcCallSecs = 0;
+
+    function stopFakeRingSound() {
+      clearInterval(fcRingInt);
+      fcRingInt = null;
+      if (fcCtx) { try { fcCtx.close(); } catch(e) {} fcCtx = null; }
+      if (fcCustomAudio) {
+        try {
+          fcCustomAudio.pause();
+          fcCustomAudio.currentTime = 0;
+        } catch(e) {}
+        fcCustomAudio = null;
+      }
+    }
+
+    function startFakeCall() {
+      const name = localStorage.getItem('fcName') || 'Amma ❤️';
+      fcCallSecs = 0;
+      clearInterval(fcCallTimerInt);
+      document.getElementById('fcCallerDisplay').innerText = name;
+      document.getElementById('fcStatusLabel').innerText = 'Incoming Call...';
+      document.getElementById('fcSubLabel').innerText = 'Mobile • లిఫ్ట్ చేయడానికి గ్రీన్ బటన్ నొక్కండి';
+      document.getElementById('fcActiveBanner').style.display = 'none';
+      document.getElementById('fcIncomingControls').style.display = 'block';
+      document.getElementById('fcConnectedControls').style.display = 'none';
+      document.getElementById('fakeCallOverlay').style.display = 'flex';
+      if (document.getElementById('fcRingToggle').checked) {
+        const customSrc = fcSessionRingUrl || localStorage.getItem('fcRingData');
+        if (customSrc) {
+          try {
+            fcCustomAudio = new Audio(customSrc);
+            fcCustomAudio.loop = true;
+            fcCustomAudio.play().catch(() => {});
+            return;
+          } catch (e) {}
+        }
+        try {
+          fcCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const playRing = () => {
+            if (!fcCtx) return;
+            const o = fcCtx.createOscillator();
+            const g = fcCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(880, fcCtx.currentTime);
+            o.frequency.setValueAtTime(1046, fcCtx.currentTime + 0.15);
+            o.connect(g); g.connect(fcCtx.destination);
+            o.start(); o.stop(fcCtx.currentTime + 0.35);
+          };
+          playRing();
+          fcRingInt = setInterval(playRing, 1200);
+        } catch(e) {}
+      }
+    }
+
+    function answerFakeCall() {
+      stopFakeRingSound();
+      fcCallSecs = 0;
+      document.getElementById('fcStatusLabel').innerText = '🟢 Connected (మాట్లాడుతున్నారు)';
+      document.getElementById('fcSubLabel').innerText = '00:00';
+      document.getElementById('fcActiveBanner').style.display = 'block';
+      document.getElementById('fcIncomingControls').style.display = 'none';
+      document.getElementById('fcConnectedControls').style.display = 'block';
+      clearInterval(fcCallTimerInt);
+      fcCallTimerInt = setInterval(() => {
+        fcCallSecs++;
+        const m = String(Math.floor(fcCallSecs / 60)).padStart(2, '0');
+        const s = String(fcCallSecs % 60).padStart(2, '0');
+        const el = document.getElementById('fcSubLabel');
+        if (el) el.innerText = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function endFakeCall() {
+      stopFakeRingSound();
+      clearInterval(fcCallTimerInt);
+      fcCallTimerInt = null;
+      fcCallSecs = 0;
+      document.getElementById('fakeCallOverlay').style.display = 'none';
+    }
+
+    let tInt;
+    function startTimer() {
+      clearInterval(tInt);
+      let secs = parseInt(document.getElementById('timerMins').value || 5) * 60;
+      closeModal('timerModal');
+      tInt = setInterval(() => {
+        secs--;
+        const m = Math.floor(secs / 60), s = secs % 60;
+        document.getElementById('timerSub').innerText = `${m}:${s < 10 ? '0' : ''}${s} మిగిలి ఉంది`;
+        if (secs <= 0) {
+          clearInterval(tInt);
+          document.getElementById('timerSub').innerText = 'టైమ్ పూర్తయింది!';
+          if (!sirenOn) toggleSiren();
+        }
+      }, 1000);
+    }
+
+    function saveCab() {
+      const v = document.getElementById('cabInput').value.trim();
+      localStorage.setItem('cabNo', v);
+      document.getElementById('cabSub').innerText = v || 'వెహికల్ వివరాలు సేవ్ చేయండి';
+      closeModal('cabModal');
+      showToast('✅ వెహికల్ నంబర్ సేవ్ అయింది!');
+    }
+
+    function saveMedical() {
+      localStorage.setItem('medName', document.getElementById('medName').value);
+      localStorage.setItem('medBlood', document.getElementById('medBlood').value);
+      localStorage.setItem('medNotes', document.getElementById('medNotes').value);
+      closeModal('medicalModal');
+      showToast('✅ మెడికల్ కార్డ్ సేవ్ అయింది!');
+    }
+
+    function saveCustomMsg() {
+      localStorage.setItem('customSos', document.getElementById('customSosInput').value);
+      closeModal('customMsgModal');
+      showToast('✅ స్వంత SOS మెసేజ్ సేవ్ అయింది!');
+    }
+
+    let mr, chunks = [], recActive = false;
+    async function toggleRec() {
+      const btn = document.getElementById('recBtn');
+      const st = document.getElementById('recStatus');
+      if (!recActive) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mr = new MediaRecorder(stream);
+          chunks = [];
+          mr.ondataavailable = e => chunks.push(e.data);
+          mr.onstop = () => {
+            const b = new Blob(chunks, { type: 'audio/ogg; codecs=opus' });
+            const a = document.getElementById('audioOut');
+            a.src = URL.createObjectURL(b);
+            a.style.display = 'block';
+          };
+          mr.start();
+          recActive = true;
+          btn.innerText = '⏹️ రికార్డింగ్ ఆపండి';
+          st.innerText = 'రికార్డింగ్ జరుగుతోంది...';
+        } catch { alert('మైక్రోఫోన్ పర్మిషన్ ఇవ్వండి.'); }
+      } else {
+        mr.stop();
+        recActive = false;
+        btn.innerText = '🎙️ రికార్డింగ్ ప్రారంభించండి';
+        st.innerText = 'రికార్డింగ్ పూర్తయింది!';
+      }
+    }
+
+    function previewPhoto(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const img = document.getElementById('photoPreview');
+      img.src = URL.createObjectURL(f);
+      img.style.display = 'block';
+    }
+
+    let cExp = '';
+    function openCalcMode() { document.getElementById('calcMode').style.display = 'flex'; cClr(); }
+    function cPr(v) { cExp += v; document.getElementById('calcDisp').innerText = cExp; }
+    function cClr() { cExp = ''; document.getElementById('calcDisp').innerText = '0'; }
+    function cEq() {
+      if (cExp === '112') { document.getElementById('calcMode').style.display = 'none'; cClr(); return; }
+      if (cExp === '911') {
+        cClr();
+        const list = getContacts();
+        if (list.length) {
+          const phones = list.map(c => c.phone);
+          const msg = buildAlertMsg();
+          window.open(`sms:${phones.join(',')}?body=${msg}`, '_self');
+        }
+        return;
+      }
+      try { cExp = String(eval(cExp)); document.getElementById('calcDisp').innerText = cExp; }
+      catch { document.getElementById('calcDisp').innerText = 'Error'; cExp = ''; }
+    }
+  
+    function dialCustomPhone() {
+      const inp = document.getElementById('directCallInput');
+      const raw = (inp ? inp.value : '').trim();
+      const cleaned = raw.replace(/[^0-9+]/g, '');
+      if (!cleaned) {
+        alert('దయచేసి ఫోన్ నంబర్ ఎంటర్ చేయండి!');
+        if (inp) inp.focus();
+        return;
+      }
+      localStorage.setItem('onlyalert_last_dial', cleaned);
+      renderQuickCallContacts();
+      showToast(`📞 ${cleaned} కు ఫోన్ డయలర్ తెరుస్తోంది...`);
+      window.open(`tel:${cleaned}`, '_self');
+    }
+
+    function renderQuickCallContacts() {
+      const box = document.getElementById('savedQuickCallArea');
+      if (!box) return;
+      const list = getContacts();
+      const lastNum = localStorage.getItem('onlyalert_last_dial') || '';
+      let html = '';
+      if (lastNum) {
+        html += `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">చివరిగా డైల్ చేసిన నంబర్:</div>
+                 <button class="a-btn" style="background:#334155;width:100%;margin-bottom:10px;" onclick="window.open('tel:${lastNum}','_self')">🕒 ${lastNum} (మళ్లీ కాల్ చేయండి)</button>`;
+      }
+      if (list.length) {
+        html += `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">సేవ్ చేసిన ఎమర్జెన్సీ కాంటాక్ట్‌లు:</div>`;
+        html += list.map(c => `<button class="a-btn" style="background:#1e293b;width:100%;margin-bottom:6px;text-align:left;" onclick="window.open('tel:${c.phone}','_self')">👤 ${c.name || 'Contact'} — ${c.phone}</button>`).join('');
+      }
+      box.innerHTML = html;
+    }
+
+    // Smart Guardian Mode
+    let sgInterval = null;
+    let sgSecondsLeft = 0;
+
+    function startSmartGuardian() {
+      const mins = parseInt(document.getElementById('sgMinutesSelect').value, 10) || 30;
+      sgSecondsLeft = mins * 60;
+      if (sgInterval) clearInterval(sgInterval);
+
+      document.getElementById('sgSetupBox').style.display = 'none';
+      document.getElementById('sgActiveBox').style.display = 'block';
+      document.getElementById('sgModeSub').innerText = `యాక్టివ్ (${mins} నిమి)`;
+      renderSgTimer();
+      showToast(`🛡️ Smart Guardian Mode ON (${mins} నిమిషాలు)`);
+
+      const list = getContacts();
+      if (list.length) {
+        const phones = list.map(c => c.phone);
+        const loc = (lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+        const startMsg = encodeURIComponent(`🛡️ Smart Guardian: నేను బయలుదేరాను. ${mins} నిమిషాల్లో చేరుకుంటాను.${loc}\n(Only Alert)`);
+        setTimeout(() => {
+          window.open(`sms:${phones.join(',')}?body=${startMsg}`, '_self');
+        }, 300);
+      }
+
+      sgInterval = setInterval(() => {
+        sgSecondsLeft--;
+        renderSgTimer();
+        if (sgSecondsLeft <= 0) {
+          clearInterval(sgInterval);
+          sgInterval = null;
+          document.getElementById('sgActiveBox').style.display = 'none';
+          document.getElementById('sgSetupBox').style.display = 'block';
+          document.getElementById('sgModeSub').innerText = 'అలర్ట్ ట్రిగ్గర్ అయింది!';
+          showToast('⚠️ Smart Guardian సమయం ముగిసింది — SOS అలర్ట్!');
+          if (!sirenOn) toggleSiren();
+          const list = getContacts();
+          if (list.length) {
+            const phones = list.map(c => c.phone);
+            window.open(`sms:${phones.join(',')}?body=${buildAlertMsg()}`, '_self');
+          }
+        }
+      }, 1000);
+    }
+
+    function renderSgTimer() {
+      const m = Math.floor(sgSecondsLeft / 60);
+      const s = sgSecondsLeft % 60;
+      const formatted = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      document.getElementById('sgTimerDisplay').innerText = formatted;
+      document.getElementById('sgModeSub').innerText = `మిగిలింది ${formatted}`;
+    }
+
+    function stopSmartGuardianSafe() {
+      if (sgInterval) {
+        clearInterval(sgInterval);
+        sgInterval = null;
+      }
+      sgSecondsLeft = 0;
+      document.getElementById('sgActiveBox').style.display = 'none';
+      document.getElementById('sgSetupBox').style.display = 'block';
+      document.getElementById('sgModeSub').innerText = 'ప్రయాణ చెక్-ఇన్ & ఆటో అలర్ట్';
+      showToast('✅ మీరు సురక్షితంగా చేరుకున్నట్లు నమోదైంది!');
+    }
+
+    // Water Reminder
+    let waterReminderTimer = null;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function initWaterReminder() {
+      const savedDay = localStorage.getItem('oaWaterDay');
+      const today = getTodayKey();
+      if (savedDay !== today) {
+        localStorage.setItem('oaWaterDay', today);
+        localStorage.setItem('oaWaterCount', '0');
+      }
+      const goal = parseInt(localStorage.getItem('oaWaterGoal') || '8', 10);
+      const intervalHrs = localStorage.getItem('oaWaterInterval') || '2';
+      const goalEl = document.getElementById('waterGoalInput');
+      const intEl = document.getElementById('waterIntervalSelect');
+      if (goalEl) goalEl.value = goal;
+      if (intEl) intEl.value = intervalHrs;
+      renderWaterUI();
+      scheduleWaterReminder();
+    }
+
+    function addWaterGlass() {
+      const today = getTodayKey();
+      localStorage.setItem('oaWaterDay', today);
+      let count = parseInt(localStorage.getItem('oaWaterCount') || '0', 10);
+      count += 1;
+      localStorage.setItem('oaWaterCount', String(count));
+      renderWaterUI();
+      showToast(`💧 1 గ్లాసు నీళ్ళు నమోదైంది! (మొత్తం: ${count})`);
+    }
+
+    function updateWaterSettings() {
+      const goal = Math.max(1, parseInt(document.getElementById('waterGoalInput').value || '8', 10));
+      const intervalHrs = document.getElementById('waterIntervalSelect').value;
+      localStorage.setItem('oaWaterGoal', String(goal));
+      localStorage.setItem('oaWaterInterval', intervalHrs);
+      renderWaterUI();
+      scheduleWaterReminder();
+      showToast('💧 Water Reminder సెట్టింగ్స్ సేవ్ అయ్యాయి');
+    }
+
+    function resetWaterCount() {
+      localStorage.setItem('oaWaterCount', '0');
+      renderWaterUI();
+      showToast('↺ ఈరోజు నీళ్ళ కౌంట్ రీసెట్ అయింది');
+    }
+
+    function renderWaterUI() {
+      const count = parseInt(localStorage.getItem('oaWaterCount') || '0', 10);
+      const goal = Math.max(1, parseInt(localStorage.getItem('oaWaterGoal') || '8', 10));
+      const remaining = Math.max(0, goal - count);
+      const countEl = document.getElementById('waterCountText');
+      const progEl = document.getElementById('waterProgressText');
+      const subEl = document.getElementById('waterSub');
+      if (countEl) countEl.innerText = `${count} / ${goal} గ్లాసులు`;
+      if (progEl) {
+        progEl.innerText = remaining === 0
+          ? '🎉 ఈరోజు నీళ్ళ లక్ష్యం పూర్తయింది!'
+          : `ఈరోజు లక్ష్యం పూర్తి చేయడానికి ఇంకా ${remaining} గ్లాసులు`;
+      }
+      if (subEl) subEl.innerText = `${count}/${goal} గ్లాసులు తాగారు`;
+    }
+
+    function scheduleWaterReminder() {
+      if (waterReminderTimer) {
+        clearInterval(waterReminderTimer);
+        waterReminderTimer = null;
+      }
+      const hrs = parseInt(localStorage.getItem('oaWaterInterval') || '2', 10);
+      if (!hrs || hrs <= 0) return;
+      const ms = hrs * 60 * 60 * 1000;
+      waterReminderTimer = setInterval(() => {
+        const count = parseInt(localStorage.getItem('oaWaterCount') || '0', 10);
+        const goal = Math.max(1, parseInt(localStorage.getItem('oaWaterGoal') || '8', 10));
+        showToast(`💧 నీళ్ళు తాగే సమయం! (${count}/${goal} గ్లాసులు)`);
+      }, ms);
+    }
+
+    function triggerAccidentAlert() {
+      const list = getContacts();
+      const loc = (lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+      const msg = encodeURIComponent(`🚑 ACCIDENT ALERT! ఇక్కడ ప్రమాదం జరిగింది — తక్షణ సహాయం / అంబులెన్స్ అవసరం.${loc}\n(Only Alert)`);
+      if (!sirenOn) toggleSiren();
+      if (list.length) {
+        const phones = list.map(c => c.phone);
+        showToast(`🚑 ప్రమాద అలర్ట్! ${phones.length} మంది కాంటాక్ట్స్‌కు SMS సిద్ధమైంది.`);
+        window.open(`sms:${phones.join(',')}?body=${msg}`, '_self');
+      } else {
+        showToast('🚑 సైరన్ ఆన్ అయింది! 112 లేదా 108 కి వెంటనే కాల్ చేయండి.');
+      }
+    }
+
+
+    // Journey Destination & Quick Share
+    function initJourneyNote() {
+      const dest = localStorage.getItem('oaJourneyDest') || '';
+      const withWho = localStorage.getItem('oaJourneyWith') || '';
+      const destInp = document.getElementById('jnDestInput');
+      const withInp = document.getElementById('jnWithInput');
+      const subEl = document.getElementById('jnCardSub');
+      if (destInp) destInp.value = dest;
+      if (withInp) withInp.value = withWho;
+      if (subEl && dest) subEl.innerText = dest;
+    }
+
+    function saveJourneyDetails() {
+      const dest = (document.getElementById('jnDestInput').value || '').trim();
+      const withWho = (document.getElementById('jnWithInput').value || '').trim();
+      localStorage.setItem('oaJourneyDest', dest);
+      localStorage.setItem('oaJourneyWith', withWho);
+      const subEl = document.getElementById('jnCardSub');
+      if (subEl) subEl.innerText = dest || 'ఎక్కడికి? ఎవరితో? షేర్ చేయండి';
+      showToast('🧭 ప్రయాణ వివరాలు సేవ్ అయ్యాయి!');
+    }
+
+    function sendJourneyUpdateSms() {
+      saveJourneyDetails();
+      const list = getContacts();
+      if (!list.length) {
+        alert('దయచేసి ముందుగా Emergency Contact లో నంబర్లు సేవ్ చేయండి!');
+        closeModal('journeyNoteModal');
+        openModal('contactModal');
+        return;
+      }
+      const dest = (localStorage.getItem('oaJourneyDest') || '').trim() || 'గమ్యానికి';
+      const withWho = (localStorage.getItem('oaJourneyWith') || '').trim();
+      const phones = list.map(c => c.phone);
+      const loc = (lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+      const withLine = withWho ? ` (${withWho})` : '';
+      const msg = encodeURIComponent(`🧭 నేను ${dest} వైపు వెళ్తున్నాను${withLine}.${loc}\n(Only Alert)`);
+      closeModal('journeyNoteModal');
+      showToast('📩 ప్రయాణ లొకేషన్ SMS సిద్ధమైంది!');
+      window.open(`sms:${phones.join(',')}?body=${msg}`, '_self');
+    }
+
+    // Battery & Low Battery Alert
+    let lowBatNotified = false;
+    function initBatteryMonitor() {
+      const toggle = document.getElementById('lowBatAutoToggle');
+      const savedPref = localStorage.getItem('oaLowBatAlert');
+      if (toggle) {
+        toggle.checked = savedPref === null ? true : (savedPref === 'true');
+      }
+      if (!navigator.getBattery) {
+        const el = document.getElementById('batCardSub');
+        if (el) el.innerText = 'లో-బ్యాటరీ SMS అలర్ట్';
+        return;
+      }
+      navigator.getBattery().then(bat => {
+        const updateBat = () => {
+          const pct = Math.round(bat.level * 100);
+          const chargingText = bat.charging ? 'ఛార్జింగ్ అవుతోంది ⚡' : 'బ్యాటరీపై నడుస్తోంది';
+          const levelEl = document.getElementById('batLevelText');
+          const statusEl = document.getElementById('batChargeStatus');
+          const subEl = document.getElementById('batCardSub');
+          if (levelEl) levelEl.innerText = `${pct}%`;
+          if (statusEl) statusEl.innerText = chargingText;
+          if (subEl) subEl.innerText = `${pct}% • ${bat.charging ? 'Charging' : 'Low-Bat Alert'}`;
+
+          const autoEnabled = localStorage.getItem('oaLowBatAlert') === null
+            ? true
+            : (localStorage.getItem('oaLowBatAlert') === 'true');
+          if (autoEnabled && !bat.charging && pct <= 15 && !lowBatNotified) {
+            lowBatNotified = true;
+            showToast(`🔋 బ్యాటరీ ${pct}% మాత్రమే ఉంది! చివరి లొకేషన్‌తో అలర్ట్ పంపండి.`);
+          }
+          if (pct > 15 || bat.charging) {
+            lowBatNotified = false;
+          }
+        };
+        updateBat();
+        bat.addEventListener('levelchange', updateBat);
+        bat.addEventListener('chargingchange', updateBat);
+      }).catch(() => {});
+    }
+
+    function openBatteryModal() {
+      initBatteryMonitor();
+      openModal('batteryModal');
+    }
+
+    function saveLowBatSetting() {
+      const toggle = document.getElementById('lowBatAutoToggle');
+      if (!toggle) return;
+      localStorage.setItem('oaLowBatAlert', String(toggle.checked));
+      showToast(toggle.checked ? '🔋 Low Battery Alert: ON' : '🔋 Low Battery Alert: OFF');
+    }
+
+    function sendLowBatteryAlert() {
+      const list = getContacts();
+      if (!list.length) {
+        alert('దయచేసి ముందుగా Emergency Contact లో నంబర్లు సేవ్ చేయండి!');
+        closeModal('batteryModal');
+        openModal('contactModal');
+        return;
+      }
+      const phones = list.map(c => c.phone);
+      const batText = document.getElementById('batLevelText') ? document.getElementById('batLevelText').innerText : 'తక్కువగా ఉంది';
+      const loc = (lat && lng) ? `\n📍 Last Location: https://maps.google.com/?q=${lat},${lng}` : '';
+      const msg = encodeURIComponent(`🔋 LOW BATTERY ALERT! నా ఫోన్ బ్యాటరీ (${batText}) తక్కువగా ఉంది, ఫోన్ ఆఫ్ కావచ్చు.${loc}\n(Only Alert)`);
+      showToast('🔋 లో-బ్యాటరీ SMS సిద్ధమైంది!');
+      window.open(`sms:${phones.join(',')}?body=${msg}`, '_self');
+    }
+
+    // Nearby Safe Places via Google Maps
+    function openNearbyMaps(placeType) {
+      const q = encodeURIComponent(placeType);
+      const url = (lat && lng)
+        ? `https://www.google.com/maps/search/${q}/@${lat},${lng},14z`
+        : `https://www.google.com/maps/search/${q}`;
+      window.open(url, '_blank');
+    }
+
+    // Share Only Alert App
+    function shareOnlyAlertApp() {
+      const shareUrl = window.location.href || 'https://mellifluous-cheesecake-492fc0.netlify.app/';
+      const text = `🛡️ Only Alert Safety App — అత్యవసర SOS, లైవ్ లొకేషన్, Smart Guardian, Accident Help & మరిన్ని ఫీచర్ల కోసం ఈ లింక్ చూడండి: ${shareUrl}`;
+      if (navigator.share) {
+        navigator.share({
+          title: 'Only Alert - Safety Application',
+          text: text,
+          url: shareUrl
+        }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      }
+    }
+
+
+    // Family Safety Circle
+    function initFamilyCircle() {
+      if (!localStorage.getItem('oaFamilyCode')) {
+        const rnd = 'FAM-' + Math.floor(100 + Math.random() * 900);
+        localStorage.setItem('oaFamilyCode', rnd);
+      }
+      const locPref = localStorage.getItem('oaFamilyLocShare') === 'true';
+      const tog = document.getElementById('fcLocShareToggle');
+      if (tog) tog.checked = locPref;
+    }
+
+    function openFamilyCircleModal() {
+      initFamilyCircle();
+      document.getElementById('fcGroupCode').innerText = localStorage.getItem('oaFamilyCode') || 'FAM-108';
+      renderFamilyMembers();
+      openModal('familyCircleModal');
+    }
+
+    function joinFamilyGroup() {
+      const code = (document.getElementById('fcJoinCodeInput').value || '').trim().toUpperCase();
+      if (!code) {
+        alert('దయచేసి గ్రూప్ కోడ్ ఎంటర్ చేయండి!');
+        return;
+      }
+      localStorage.setItem('oaFamilyCode', code);
+      document.getElementById('fcGroupCode').innerText = code;
+      document.getElementById('fcJoinCodeInput').value = '';
+      renderFamilyMembers();
+      showToast(`❤️ ${code} గ్రూపులో చేరారు!`);
+    }
+
+    function shareFamilyInvite() {
+      const code = localStorage.getItem('oaFamilyCode') || 'FAM-108';
+      const url = window.location.href || 'https://only-alert.netlify.app/';
+      const msg = `❤️ Only Alert - Family Safety Circle లో చేరండి!\nగ్రూప్ కోడ్: ${code}\nయాప్ లింక్: ${url}`;
+      if (navigator.share) {
+        navigator.share({ title: 'Only Alert Family Circle', text: msg, url: url }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+    }
+
+    function toggleFamilyLocShare() {
+      const tog = document.getElementById('fcLocShareToggle');
+      if (!tog) return;
+      localStorage.setItem('oaFamilyLocShare', String(tog.checked));
+      if (tog.checked) {
+        refreshLocation();
+        showToast('📍 Family Live Location Sharing ON');
+      } else {
+        showToast('📍 Family Live Location Sharing OFF');
+      }
+      renderFamilyMembers();
+    }
+
+    function setFamilyStatus(type) {
+      const myName = (localStorage.getItem('medName') || '').trim() || 'నేను (Me)';
+      let statusLabel = '🟢 I\'M SAFE (సురక్షితంగా ఉన్నాను)';
+      let smsText = `🟢 FAMILY UPDATE (${myName}): నేను సురక్షితంగా ఉన్నాను.`;
+
+      if (type === 'help') {
+        statusLabel = '🔴 NEED HELP (సహాయం కావాలి!)';
+        smsText = `🔴 EMERGENCY (${myName}): నాకు సహాయం కావాలి! వెంటనే స్పందించండి!`;
+        if (!sirenOn) toggleSiren();
+      } else if (type === 'call') {
+        statusLabel = '🟡 CALL ME (అత్యవసరంగా కాల్ చేయండి)';
+        smsText = `🟡 CALL ME (${myName}): నాకు అత్యవసరంగా కాల్ చేయండి!`;
+      }
+
+      localStorage.setItem('oaMyFamilyStatus', statusLabel);
+      localStorage.setItem('oaMyFamilyTime', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      renderFamilyMembers();
+
+      const shareLoc = localStorage.getItem('oaFamilyLocShare') === 'true';
+      const locPart = (shareLoc && lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+      const list = getContacts();
+      if (list.length) {
+        const phones = list.map(c => c.phone);
+        showToast(`✅ గ్రూపుకు "${statusLabel}" పంపడానికి సిద్ధమైంది!`);
+        window.open(`sms:${phones.join(',')}?body=${encodeURIComponent(smsText + locPart + '\n(Only Alert Family Circle)')}`, '_self');
+      } else {
+        showToast(`✅ మీ స్థితి నమోదైంది: ${statusLabel}`);
+      }
+    }
+
+    function renderFamilyMembers() {
+      const box = document.getElementById('fcMembersList');
+      if (!box) return;
+      const myName = (localStorage.getItem('medName') || '').trim() || 'నేను (Me)';
+      const myStatus = localStorage.getItem('oaMyFamilyStatus') || '🟢 I\'M SAFE';
+      const myTime = localStorage.getItem('oaMyFamilyTime') || 'ఇప్పుడే';
+      const shareLoc = localStorage.getItem('oaFamilyLocShare') === 'true';
+      const locBadge = (shareLoc && lat && lng) ? ` • 📍 ${lat}, ${lng}` : '';
+
+      let html = `
+        <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:8px 10px;">
+          <div style="font-weight:800; color:#fff;">👤 ${myName} <span style="font-size:10px; color:var(--text-muted);">(${myTime})</span></div>
+          <div style="margin-top:2px; color:#d1fae5;">${myStatus}${locBadge}</div>
+        </div>`;
+
+      const list = getContacts();
+      if (list.length) {
+        html += list.map(c => `
+          <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700; color:#fff;">👤 ${c.name || 'Family'}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${c.phone}</div>
+            </div>
+            <button type="button" onclick="window.open('tel:${c.phone}','_self')" style="background:#2563eb; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer;">📞 Call</button>
+          </div>
+        `).join('');
+      } else {
+        html += `<div style="font-size:11px; color:var(--text-muted); padding:4px;">కుటుంబ సభ్యులను చూడటానికి ముందుగా Emergency Contacts లో నంబర్లు సేవ్ చేయండి.</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+
+    // Firebase Realtime Sync for Family Safety Circle
+    let fbDb = null;
+    let fbRemoteMembers = {};
+
+    function parseFirebaseConfigText(raw) {
+      if (!raw) return null;
+      const trimmed = raw.trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch (e) {}
+      const extract = (key) => {
+        const m = trimmed.match(new RegExp(key + '\s*[:=]\s*["\']([^"\']+)["\']'));
+        return m ? m[1] : null;
+      };
+      const apiKey = extract('apiKey');
+      const databaseURL = extract('databaseURL');
+      const projectId = extract('projectId');
+      if (apiKey && (databaseURL || projectId)) {
+        return {
+          apiKey,
+          authDomain: extract('authDomain') || (projectId ? projectId + '.firebaseapp.com' : ''),
+          databaseURL: databaseURL || (projectId ? `https://${projectId}-default-rtdb.firebaseio.com` : ''),
+          projectId: projectId || ''
+        };
+      }
+      return null;
+    }
+
+    function loadFirebaseSdk(callback) {
+      if (window.firebase && window.firebase.database) {
+        callback(true);
+        return;
+      }
+      const existing = document.getElementById('oa-fb-app-sdk');
+      if (existing) {
+        existing.addEventListener('load', () => {
+          const dbScript = document.getElementById('oa-fb-db-sdk');
+          if (dbScript) dbScript.addEventListener('load', () => callback(true));
+        });
+        return;
+      }
+      const s1 = document.createElement('script');
+      s1.id = 'oa-fb-app-sdk';
+      s1.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
+      s1.onload = () => {
+        const s2 = document.createElement('script');
+        s2.id = 'oa-fb-db-sdk';
+        s2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
+        s2.onload = () => callback(true);
+        s2.onerror = () => callback(false);
+        document.head.appendChild(s2);
+      };
+      s1.onerror = () => callback(false);
+      document.head.appendChild(s1);
+    }
+
+    function initFirebaseCircleAuto() {
+      const savedRaw = localStorage.getItem('oaFirebaseConfig') || '';
+      const inp = document.getElementById('fbConfigInput');
+      if (inp && savedRaw) inp.value = savedRaw;
+      const cfg = parseFirebaseConfigText(savedRaw);
+      if (cfg) {
+        connectFirebaseCircle(true);
+      }
+    }
+
+    function connectFirebaseCircle(silent = false) {
+      const inp = document.getElementById('fbConfigInput');
+      const raw = (inp ? inp.value : localStorage.getItem('oaFirebaseConfig') || '').trim();
+      const cfg = parseFirebaseConfigText(raw);
+      if (!cfg) {
+        if (!silent) alert('సరైన Firebase Config (apiKey, databaseURL / projectId) పేస్ట్ చేయండి!');
+        return;
+      }
+      localStorage.setItem('oaFirebaseConfig', raw);
+      const badge = document.getElementById('fbSyncBadge');
+      if (badge) badge.innerText = 'Connecting...';
+
+      loadFirebaseSdk((ok) => {
+        if (!ok || !window.firebase) {
+          if (badge) badge.innerText = 'SDK Error';
+          if (!silent) showToast('⚠️ Firebase SDK లోడ్ అవ్వలేదు (ఇంటర్నెట్ చెక్ చేయండి)');
+          return;
+        }
+        try {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(cfg);
+          }
+          fbDb = window.firebase.database();
+          if (badge) {
+            badge.innerText = '🟢 Connected';
+            badge.style.color = '#34d399';
+          }
+          subscribeFamilyCircleRoom();
+          if (!silent) showToast('🔥 Firebase Family Circle కనెక్ట్ అయింది!');
+        } catch (err) {
+          if (badge) badge.innerText = 'Config Error';
+          if (!silent) showToast('⚠️ Firebase కనెక్షన్‌లో లోపం వచ్చింది');
+        }
+      });
+    }
+
+    function disconnectFirebaseCircle() {
+      localStorage.removeItem('oaFirebaseConfig');
+      const inp = document.getElementById('fbConfigInput');
+      if (inp) inp.value = '';
+      fbDb = null;
+      fbRemoteMembers = {};
+      const badge = document.getElementById('fbSyncBadge');
+      if (badge) {
+        badge.innerText = 'Local / Offline Mode';
+        badge.style.color = 'var(--text-muted)';
+      }
+      renderFamilyMembers();
+      showToast('Firebase Config తొలగించబడింది');
+    }
+
+    function getDeviceMemberId() {
+      let mid = localStorage.getItem('oaMemberId');
+      if (!mid) {
+        mid = 'mem_' + Math.random().toString(36).substring(2, 9);
+        localStorage.setItem('oaMemberId', mid);
+      }
+      return mid;
+    }
+
+    function subscribeFamilyCircleRoom() {
+      if (!fbDb) return;
+      const code = localStorage.getItem('oaFamilyCode') || 'FAM-108';
+      const ref = fbDb.ref(`familyCircles/${code}/members`);
+      ref.off();
+      ref.on('value', (snap) => {
+        fbRemoteMembers = snap.val() || {};
+        renderFamilyMembers();
+      });
+    }
+
+    const _origJoinFamilyGroup = joinFamilyGroup;
+    joinFamilyGroup = function() {
+      _origJoinFamilyGroup();
+      if (fbDb) subscribeFamilyCircleRoom();
+    };
+
+    const _origSetFamilyStatus = setFamilyStatus;
+    setFamilyStatus = function(type) {
+      _origSetFamilyStatus(type);
+      if (fbDb) {
+        const code = localStorage.getItem('oaFamilyCode') || 'FAM-108';
+        const mid = getDeviceMemberId();
+        const myName = (localStorage.getItem('medName') || '').trim() || 'Family Member';
+        const myStatus = localStorage.getItem('oaMyFamilyStatus') || "🟢 I'M SAFE";
+        const myTime = localStorage.getItem('oaMyFamilyTime') || '';
+        const shareLoc = localStorage.getItem('oaFamilyLocShare') === 'true';
+        fbDb.ref(`familyCircles/${code}/members/${mid}`).set({
+          name: myName,
+          status: myStatus,
+          time: myTime,
+          type: type,
+          lat: shareLoc ? lat : null,
+          lng: shareLoc ? lng : null,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+    };
+
+    const _origRenderFamilyMembers = renderFamilyMembers;
+    renderFamilyMembers = function() {
+      _origRenderFamilyMembers();
+      const box = document.getElementById('fcMembersList');
+      if (!box || !fbDb || !fbRemoteMembers) return;
+      const myId = getDeviceMemberId();
+      const remoteEntries = Object.entries(fbRemoteMembers).filter(([k]) => k !== myId);
+      if (remoteEntries.length) {
+        const liveHtml = remoteEntries.map(([k, m]) => {
+          const locTxt = (m.lat && m.lng) ? ` • 📍 <a href="https://maps.google.com/?q=${m.lat},${m.lng}" target="_blank" style="color:#93c5fd;">Maps</a>` : '';
+          const alertBorder = m.type === 'help' ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.12)';
+          return `
+            <div style="background:rgba(255,255,255,0.06); border:1px solid ${alertBorder}; border-radius:10px; padding:8px 10px;">
+              <div style="font-weight:800; color:#fff;">🔥 ${m.name || 'Member'} <span style="font-size:10px; color:var(--text-muted);">(${m.time || 'Live'})</span></div>
+              <div style="margin-top:2px; color:#fbcfe8;">${m.status || ''}${locTxt}</div>
+            </div>`;
+        }).join('');
+        box.innerHTML = `<div style="font-size:11px; color:#fbbf24; font-weight:700; margin-bottom:4px;">🔥 Live Family Circle Members:</div>` + liveHtml + box.innerHTML;
+      }
+    };
+
+
+    // Single Person Live Location Share
+    function openSingleLiveLocModal() {
+      const sel = document.getElementById('slContactSelect');
+      const inp = document.getElementById('slPhoneInput');
+      const list = getContacts();
+      if (sel) {
+        if (list.length) {
+          sel.innerHTML = '<option value="">-- సేవ్ చేసిన కాంటాక్ట్ ఎంచుకోండి --</option>' +
+            list.map((c, i) => `<option value="${i}">${c.name || 'Contact'} (${c.phone})</option>`).join('');
+        } else {
+          sel.innerHTML = '<option value="">కాంటాక్ట్స్ సేవ్ చేయలేదు — కింద నంబర్ రాయండి</option>';
+        }
+      }
+      const savedSingle = localStorage.getItem('oaSingleLocPhone') || (list[0] ? list[0].phone : '');
+      if (inp && savedSingle) inp.value = savedSingle;
+      updateSingleLocCoordsLabel();
+      refreshSingleLocInModal();
+      openModal('singleLiveLocModal');
+    }
+
+    function onSingleContactSelect() {
+      const sel = document.getElementById('slContactSelect');
+      const inp = document.getElementById('slPhoneInput');
+      const list = getContacts();
+      if (!sel || !inp) return;
+      const idx = parseInt(sel.value, 10);
+      if (!isNaN(idx) && list[idx]) {
+        inp.value = list[idx].phone;
+      }
+    }
+
+    function updateSingleLocCoordsLabel() {
+      const el = document.getElementById('slCurrentCoords');
+      if (!el) return;
+      if (lat && lng) {
+        el.innerText = `📍 సిద్ధంగా ఉన్న లొకేషన్: ${lat}, ${lng}`;
+      } else {
+        el.innerText = '📍 GPS లొకేషన్ తీసుకుంటోంది... (లొకేషన్ ఆన్ చేయండి)';
+      }
+    }
+
+    function refreshSingleLocInModal() {
+      refreshLocation();
+      if (!navigator.geolocation) {
+        updateSingleLocCoordsLabel();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(p => {
+        lat = p.coords.latitude.toFixed(6);
+        lng = p.coords.longitude.toFixed(6);
+        document.getElementById('locStatus').innerText = `📍 లైవ్ లొకేషన్: ${lat}, ${lng}`;
+        updateSingleLocCoordsLabel();
+      }, () => {
+        updateSingleLocCoordsLabel();
+      });
+    }
+
+    function sendSingleLiveLoc(channel) {
+      const inp = document.getElementById('slPhoneInput');
+      const raw = (inp ? inp.value : '').trim();
+      const phone = raw.replace(/[^0-9+]/g, '');
+      if (!phone) {
+        alert('దయచేసి లొకేషన్ పంపవలసిన ఫోన్ నంబర్ ఎంటర్ చేయండి!');
+        if (inp) inp.focus();
+        return;
+      }
+      localStorage.setItem('oaSingleLocPhone', phone);
+      const locLink = (lat && lng)
+        ? `https://maps.google.com/?q=${lat},${lng}`
+        : 'లొకేషన్ అందుబాటులో లేదు (GPS ఆన్ చేయండి)';
+      const text = encodeURIComponent(`📡 నా లైవ్ లొకేషన్ (Only Alert): ${locLink}`);
+      closeModal('singleLiveLocModal');
+      if (channel === 'wa') {
+        const cleanWa = phone.replace(/^\+/, '');
+        showToast(`💬 ${phone} కు WhatsApp లొకేషన్ సిద్ధమైంది!`);
+        window.open(`https://wa.me/${cleanWa}?text=${text}`, '_blank');
+      } else {
+        showToast(`📩 ${phone} కు SMS లొకేషన్ సిద్ధమైంది!`);
+        window.open(`sms:${phone}?body=${text}`, '_self');
+      }
+    }
+
+
+    // Daily Reminders
+    let drCheckInterval = null;
+
+    function getDailyReminders() {
+      try { return JSON.parse(localStorage.getItem('oaDailyReminders') || '[]'); } catch { return []; }
+    }
+
+    function saveDailyReminders(list) {
+      localStorage.setItem('oaDailyReminders', JSON.stringify(list));
+    }
+
+    function initDailyReminders() {
+      renderDailyReminders();
+      if (drCheckInterval) clearInterval(drCheckInterval);
+      drCheckInterval = setInterval(checkDailyRemindersDue, 30000);
+      checkDailyRemindersDue();
+    }
+
+    function openDailyRemindersModal() {
+      renderDailyReminders();
+      openModal('dailyRemindersModal');
+    }
+
+    function onDrPresetChange() {
+      const sel = document.getElementById('drPresetSelect');
+      const customInp = document.getElementById('drCustomTitle');
+      if (!sel || !customInp) return;
+      customInp.style.display = (sel.value === 'custom') ? 'block' : 'none';
+    }
+
+    function addDailyReminder() {
+      const sel = document.getElementById('drPresetSelect');
+      const customInp = document.getElementById('drCustomTitle');
+      const hrInp = document.getElementById('drHourInput');
+      const minInp = document.getElementById('drMinInput');
+      const sirenCb = document.getElementById('drSirenCheckbox');
+
+      let title = sel ? sel.value : '⏰ రిమైండర్';
+      if (title === 'custom') {
+        title = (customInp ? customInp.value : '').trim();
+        if (!title) {
+          alert('దయచేసి రిమైండర్ పేరు రాయండి!');
+          if (customInp) customInp.focus();
+          return;
+        }
+      }
+      const hrNum = parseInt(hrInp ? hrInp.value : '21', 10);
+      const minNum = parseInt(minInp ? minInp.value : '0', 10);
+      if (isNaN(hrNum) || hrNum < 0 || hrNum > 23 || isNaN(minNum) || minNum < 0 || minNum > 59) {
+        alert('దయచేసి సరైన గంటలు (00-23) మరియు నిమిషాలు (00-59) ఇవ్వండి!');
+        return;
+      }
+      const timeVal = `${String(hrNum).padStart(2, '0')}:${String(minNum).padStart(2, '0')}`;
+      const sirenEnabled = sirenCb ? Boolean(sirenCb.checked) : true;
+
+      const list = getDailyReminders();
+      list.push({ id: Date.now(), title, time: timeVal, siren: sirenEnabled, enabled: true, lastFiredDate: '' });
+      saveDailyReminders(list);
+      if (customInp) customInp.value = '';
+      renderDailyReminders();
+      showToast(`⏰ "${title}" (${timeVal}${sirenEnabled ? ' • 🚨 Siren' : ''}) సేవ్ అయింది!`);
+    }
+
+    function toggleDailyReminder(idx) {
+      const list = getDailyReminders();
+      if (!list[idx]) return;
+      list[idx].enabled = !list[idx].enabled;
+      saveDailyReminders(list);
+      renderDailyReminders();
+    }
+
+    function deleteDailyReminder(idx) {
+      const list = getDailyReminders();
+      list.splice(idx, 1);
+      saveDailyReminders(list);
+      renderDailyReminders();
+    }
+
+    function renderDailyReminders() {
+      const box = document.getElementById('drListContainer');
+      const subEl = document.getElementById('drCardSub');
+      const list = getDailyReminders();
+      if (subEl) {
+        const activeCount = list.filter(r => r.enabled).length;
+        subEl.innerText = activeCount ? `${activeCount} యాక్టివ్ రిమైండర్స్` : 'మందులు, సేఫ్టీ & ఛార్జింగ్';
+      }
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div style="color:var(--text-muted); font-size:12px;">ఇంకా ఏ రిమైండర్స్ లేవు. పైన గంటలు & నిమిషాలు సెట్ చేసి యాడ్ చేయండి.</div>';
+        return;
+      }
+      box.innerHTML = list.map((r, i) => `
+        <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:9px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-weight:700; color:#fff;">${r.title}</div>
+            <div style="font-size:11px; color:#fbcfe8; margin-top:2px;">🕒 ${r.time} • ${r.siren ? '🚨 Siren ON' : '🔔 Alert Only'} • ${r.enabled ? '🟢 ON' : '⚪ OFF'}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" onclick="toggleDailyReminder(${i})" style="background:${r.enabled ? '#10b981' : '#475569'}; color:#fff; border:none; border-radius:8px; padding:5px 8px; font-size:11px; font-weight:700; cursor:pointer;">${r.enabled ? 'ON' : 'OFF'}</button>
+            <button type="button" onclick="deleteDailyReminder(${i})" style="background:none; border:none; color:#fb7185; font-weight:bold; font-size:14px; cursor:pointer;">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkDailyRemindersDue() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHM = `${hh}:${mm}`;
+      const todayKey = getTodayKey();
+      const list = getDailyReminders();
+      let changed = false;
+      list.forEach(r => {
+        if (r.enabled && r.time === currentHM && r.lastFiredDate !== todayKey) {
+          r.lastFiredDate = todayKey;
+          changed = true;
+          showToast(`⏰ డైలీ రిమైండర్ (${r.time}): ${r.title}`);
+          if (r.siren && !sirenOn) {
+            toggleSiren();
+          } else {
+            playSilentConfirmSound();
+          }
+        }
+      });
+      if (changed) saveDailyReminders(list);
+    }
+
+    // Office Safety & Network Connect Code Helpers
+    function initOfficeSafety() {
+      const name = localStorage.getItem('oaOfficeName') || '';
+      const phone = localStorage.getItem('oaOfficePhone') || '';
+      const nInp = document.getElementById('offNameInput');
+      const pInp = document.getElementById('offPhoneInput');
+      const subEl = document.getElementById('officeCardSub');
+      if (nInp) nInp.value = name;
+      if (pInp) pInp.value = phone;
+      if (subEl && (name || phone)) {
+        subEl.innerText = name ? `${name} (${phone})` : phone;
+      }
+    }
+
+    function openOfficeSafetyModal() {
+      initOfficeSafety();
+      openModal('officeSafetyModal');
+    }
+
+    function saveOfficeSafety() {
+      const name = (document.getElementById('offNameInput').value || '').trim();
+      const phone = (document.getElementById('offPhoneInput').value || '').trim().replace(/[^0-9+]/g, '');
+      if (!phone) {
+        alert('దయచేసి ఆఫీస్ ఫోన్ నంబర్ ఎంటర్ చేయండి!');
+        return;
+      }
+      localStorage.setItem('oaOfficeName', name || 'Office Contact');
+      localStorage.setItem('oaOfficePhone', phone);
+      initOfficeSafety();
+      showToast('🏢 ఆఫీస్ సేఫ్టీ వివరాలు సేవ్ అయ్యాయి!');
+    }
+
+    function sendOfficeDeparture(channel) {
+      const phone = (document.getElementById('offPhoneInput').value || localStorage.getItem('oaOfficePhone') || '').trim().replace(/[^0-9+]/g, '');
+      const name = (document.getElementById('offNameInput').value || localStorage.getItem('oaOfficeName') || 'Office Contact').trim();
+      const targets = [];
+      if (phone) targets.push(phone);
+      getContacts().forEach(c => { if (c.phone && !targets.includes(c.phone)) targets.push(c.phone); });
+      if (!targets.length) {
+        alert('దయచేసి ఆఫీస్ ఫోన్ నంబర్ లేదా Emergency Contact ఎంటర్ చేయండి!');
+        return;
+      }
+      const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const locLine = (lat && lng) ? `\n📍 Location: https://maps.google.com/?q=${lat},${lng}` : '';
+      const text = encodeURIComponent(`🏢 ఆఫీస్ నుండి బయలుదేరాను (${timeNow}) — ${name}.${locLine}\n(Only Alert)`);
+      closeModal('officeSafetyModal');
+      if (channel === 'wa') {
+        window.open(`https://wa.me/${targets[0].replace(/^\+/,'')}?text=${text}`, '_blank');
+      } else {
+        window.open(`sms:${targets.join(',')}?body=${text}`, '_self');
+      }
+    }
+
+    const _origWindowOnload = window.onload;
+    window.onload = function() {
+      if (typeof _origWindowOnload === 'function') _origWindowOnload();
+      initOfficeSafety();
+    };
+
+</script>
+
+  <!-- Quick Phone Call / Dial Modal -->
+  <div class="modal-backdrop" id="quickCallModal" onclick="if(event.target===this)closeModal('quickCallModal')">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📞 యాప్ లోనే ఫోన్ కాల్ / డైల్</span>
+        <button class="modal-close" onclick="closeModal('quickCallModal')">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+        ఎమర్జెన్సీ నంబర్ లేదా మీ కస్టమ్ ఫోన్ నంబర్ ఎంటర్ చేసి నేరుగా ఫోన్ డయలర్ తెరవండి:
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        <button class="a-btn btn-pol" style="padding:10px 6px;font-size:12px;" onclick="window.open('tel:112','_self')">🚨 112 (Emergency)</button>
+        <button class="a-btn" style="background:#2563eb;padding:10px 6px;font-size:12px;" onclick="window.open('tel:100','_self')">🚓 100 (Police)</button>
+        <button class="a-btn" style="background:#059669;padding:10px 6px;font-size:12px;" onclick="window.open('tel:108','_self')">🚑 108 (Ambulance)</button>
+      </div>
+      <input type="tel" id="directCallInput" class="inp" placeholder="ఫోన్ నంబర్ టైప్ చేయండి (ఉదా: 9876543210)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card-2);color:#fff;margin-bottom:10px;box-sizing:border-box;" />
+      <button class="a-btn" style="background:#16a34a;width:100%;" onclick="dialCustomPhone()">📞 ఈ నంబర్‌కు ఫోన్ చేయండి</button>
+      <div id="savedQuickCallArea" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+==========================================================================================
+FILE: app/src/main/java/com/onlyalert/safety/OnlyAlertBridge.kt
+==========================================================================================
+package com.onlyalert.safety
+
+import android.content.Context
+import android.content.Intent
+import android.webkit.JavascriptInterface
+import com.google.firebase.functions.FirebaseFunctions
+
+class OnlyAlertBridge(private val context: Context) {
+    @JavascriptInterface
+    fun setShakeSOSEnabled(enabled: Boolean) {
+        val prefs = context.getSharedPreferences("OnlyAlert", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("shakeEnabled", enabled).apply()
+        val intent = Intent(context, ShakeSOSService::class.java)
+        if (enabled) {
+            if (android.os.Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent)
+            else context.startService(intent)
+        } else context.stopService(intent)
+    }
+
+    @JavascriptInterface
+    fun sendGroupSOS(payload: String) {
+        val data = org.json.JSONObject(payload)
+        val prefs = context.getSharedPreferences("OnlyAlert", Context.MODE_PRIVATE)
+        val groupId = prefs.getString("groupId", null)
+            ?: throw IllegalStateException("Join an emergency group first")
+        val request = hashMapOf<String, Any>(
+            "groupId" to groupId,
+            "message" to data.optString("message", "ONLY ALERT SOS"),
+            "latitude" to data.optString("latitude", ""),
+            "longitude" to data.optString("longitude", ""),
+            "source" to data.optString("source", "app")
+        )
+        FirebaseFunctions.getInstance().getHttpsCallable("sendGroupSOS").call(request)
+    }
+}
+
+
+==========================================================================================
+FILE: app/src/main/java/com/onlyalert/safety/ShakeSOSService.kt
+==========================================================================================
+package com.onlyalert.safety
+
+import android.app.*
+import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.functions.FirebaseFunctions
+import kotlin.math.sqrt
+
+class ShakeSOSService : Service(), SensorEventListener {
+    private lateinit var sensors: SensorManager
+    private var lastX = 0f; private var lastY = 0f; private var lastZ = 0f
+    private var lastTrigger = 0L
+
+    override fun onCreate() {
+        super.onCreate()
+        val channelId = "only_alert_shake_service"
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = NotificationChannel(channelId, "Only Alert Shake Protection", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle("Only Alert Protection")
+            .setContentText("Shake SOS monitoring is active")
+            .setOngoing(true).build()
+        startForeground(4101, notification)
+        sensors = getSystemService(SENSOR_SERVICE) as SensorManager
+        sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+            sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        event ?: return
+        val x = event.values[0]; val y = event.values[1]; val z = event.values[2]
+        val delta = sqrt((x-lastX)*(x-lastX) + (y-lastY)*(y-lastY) + (z-lastZ)*(z-lastZ))
+        lastX=x; lastY=y; lastZ=z
+        val now = System.currentTimeMillis()
+        if (delta > 22f && now-lastTrigger > 15000L) {
+            lastTrigger = now
+            sendGroupSOS()
+        }
+    }
+
+    private fun sendGroupSOS() {
+        val prefs = getSharedPreferences("OnlyAlert", MODE_PRIVATE)
+        val groupId = prefs.getString("groupId", null) ?: return
+        if (FirebaseAuth.getInstance().currentUser == null) return
+        FirebaseFunctions.getInstance().getHttpsCallable("sendGroupSOS").call(
+            hashMapOf("groupId" to groupId, "message" to "ONLY ALERT SOS: Emergency shake detected", "source" to "shake")
+        )
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    override fun onDestroy() { sensors.unregisterListener(this); super.onDestroy() }
+    override fun onBind(intent: Intent?): IBinder? = null
+}
+
+
+==========================================================================================
+FILE: app/src/main/java/com/onlyalert/safety/OnlyAlertMessagingService.kt
+==========================================================================================
+package com.onlyalert.safety
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
+
+class OnlyAlertMessagingService : FirebaseMessagingService() {
+    override fun onMessageReceived(message: RemoteMessage) {
+        val title = message.data["title"] ?: "ONLY ALERT SOS"
+        val body = message.data["message"] ?: "Emergency alert from your group"
+        val channelId = "only_alert_emergency"
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+            val channel = NotificationChannel(channelId, "Only Alert Emergency", NotificationManager.IMPORTANCE_HIGH)
+            channel.description = "Emergency alerts from Only Alert group"
+            channel.enableVibration(true)
+            channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), attrs)
+            manager.createNotificationChannel(channel)
+        }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle(title).setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setAutoCancel(true).build()
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
+    }
+
+    override fun onNewToken(token: String) {
+        // Save this token to Firestore under groups/{groupId}/members/{uid} after login/group join.
+        getSharedPreferences("OnlyAlert", MODE_PRIVATE).edit().putString("fcmToken", token).apply()
+    }
+}
+
+
+==========================================================================================
+FILE: functions/index.js
+==========================================================================================
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const admin = require('firebase-admin');
+admin.initializeApp();
+
+exports.sendGroupSOS = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const { groupId, message, latitude, longitude, source } = request.data || {};
+  if (!groupId) throw new HttpsError('invalid-argument', 'groupId is required.');
+
+  const db = admin.firestore();
+  const group = db.collection('groups').doc(groupId);
+  const caller = await group.collection('members').doc(request.auth.uid).get();
+  if (!caller.exists) throw new HttpsError('permission-denied', 'Not a member of this group.');
+
+  const members = await group.collection('members').get();
+  const tokens = [...new Set(members.docs
+    .filter(d => d.id !== request.auth.uid)
+    .map(d => d.get('fcmToken'))
+    .filter(t => typeof t === 'string' && t.length > 10))];
+  if (!tokens.length) return { success: true, sent: 0, message: 'No other registered devices.' };
+
+  const location = latitude && longitude ? ` https://maps.google.com/?q=${latitude},${longitude}` : '';
+  const response = await admin.messaging().sendEachForMulticast({
+    tokens,
+    data: {
+      title: 'ONLY ALERT SOS',
+      message: `${message || 'Emergency SOS'}${location}`,
+      source: String(source || 'app')
+    },
+    android: { priority: 'high' }
+  });
+  return { success: true, sent: response.successCount, failed: response.failureCount };
+});
+
+
+==========================================================================================
+FILE: ANDROID-SETUP.txt
+==========================================================================================
+ONLY ALERT - ANDROID INTEGRATION NOTES
+
+1) Copy index.html to app/src/main/assets/index.html.
+2) In your WebView Activity, enable JavaScript and add:
+   webView.settings.javaScriptEnabled = true
+   webView.addJavascriptInterface(OnlyAlertBridge(this), "OnlyAlertAndroid")
+   webView.loadUrl("file:///android_asset/index.html")
+3) Add these dependencies to app/build.gradle (use versions compatible with your project):
+   implementation(platform("com.google.firebase:firebase-bom:YOUR_BOM_VERSION"))
+   implementation("com.google.firebase:firebase-auth")
+   implementation("com.google.firebase:firebase-functions")
+   implementation("com.google.firebase:firebase-messaging")
+   implementation("com.google.firebase:firebase-firestore")
+   implementation("androidx.core:core-ktx:YOUR_VERSION")
+   Apply the Google Services Gradle plugin and place your own google-services.json in app/.
+4) Add manifest permissions:
+   android.permission.INTERNET
+   android.permission.POST_NOTIFICATIONS
+   android.permission.FOREGROUND_SERVICE
+   android.permission.FOREGROUND_SERVICE_SPECIAL_USE (Android 14+)
+5) Declare ShakeSOSService with foregroundServiceType="specialUse" and the PROPERTY_SPECIAL_USE_FGS_SUBTYPE property.
+   Declare OnlyAlertMessagingService with intent-filter action com.google.firebase.MESSAGING_EVENT.
+6) Add Firebase Authentication. Each family member must sign in, join the same group, and have their FCM token stored at:
+   groups/{groupId}/members/{uid} with field fcmToken.
+7) Deploy functions/index.js with Firebase CLI after setting up Firestore and Functions.
+8) Request notification permission at runtime on Android 13+ and start ShakeSOSService only after the user enables Shake SOS.
+
+IMPORTANT LIMITATIONS:
+- This is source integration, not a ready-to-install APK. The project package name, Gradle versions, Firebase project, login/group enrollment and token registration must be configured.
+- Android may stop/restrict foreground services due to battery saver, force-stop, OEM policies or user settings. A phone powered off cannot detect shaking. Do not promise guaranteed detection in every screen-off state.
+- Emergency notification sound depends on notification/channel settings, device volume, Do Not Disturb and user permissions. The user may need to enable the channel's sound.
+- This implementation sends FCM group notifications; it does not silently send SMS. Existing HTML SMS fallback opens the SMS app for user review and Send.
+- Test with consenting family members and test SOS before relying on it in a real emergency. Always keep 112 available.
