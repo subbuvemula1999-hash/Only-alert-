@@ -1,1 +1,338 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140814" />
+  <title>Only Alert</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #120612; color: #ffffff; padding: 16px 14px 40px; min-height: 100vh; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #210c21; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(244, 63, 117, 0.25); margin-bottom: 14px;
+    }
+    .title { font-size: 18px; font-weight: 800; }
+    .safe-btn {
+      background: #10b981; color: #06281e; border: none; padding: 8px 12px;
+      border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .sos-box {
+      background: #210c21; border: 1px solid rgba(244, 63, 117, 0.25);
+      border-radius: 18px; padding: 18px 14px; text-align: center; margin-bottom: 14px;
+    }
+    .sos-btn {
+      width: 140px; height: 140px; border-radius: 50%; border: 6px solid rgba(244, 63, 117, 0.3);
+      background: #e11d48; color: #fff; font-size: 26px; font-weight: 900;
+      cursor: pointer; display: inline-flex; flex-direction: column; align-items: center;
+      justify-content: center; margin: 8px auto 12px;
+    }
+    .sos-btn.on { background: #be123c; outline: 4px solid #fb7185; }
+    .sos-sub { font-size: 12px; color: #fbcfe8; font-weight: 700; }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .act-btn {
+      padding: 12px; border: none; border-radius: 12px; font-size: 13px;
+      font-weight: 800; color: #fff; cursor: pointer;
+    }
+    .btn-sms { background: #2563eb; grid-column: span 2; }
+    .btn-loc { background: #7c3aed; }
+    .btn-add { background: #db2777; }
+
+    .loc-text {
+      margin-top: 10px; background: #140714; padding: 10px 12px;
+      border-radius: 10px; font-size: 12px; color: #f9a8d4; text-align: left;
+    }
+
+    .card {
+      background: #210c21; border: 1px solid rgba(244, 63, 117, 0.25);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; color: #fbcfe8; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2); background: #140714;
+      color: #fff; font-size: 14px; margin-bottom: 10px;
+    }
+    .save-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: #e11d48; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    .c-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #140714; padding: 10px 12px; border-radius: 10px; margin-top: 8px;
+      font-size: 13px;
+    }
+    .del-btn {
+      background: #ef4444; color: #fff; border: none; border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .status-msg {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: #065f46; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; display: none; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="title">🛡️ Only Alert</div>
+      <button type="button" class="safe-btn" id="safeTopBtn">✓ I'm Safe</button>
+    </div>
+
+    <div class="sos-box">
+      <div style="font-size:13px; color:#e9d5ff;">అత్యవసరంలో SOS నొక్కండి</div>
+      <button type="button" class="sos-btn" id="sosMainBtn">
+        <span>SOS</span>
+        <span class="sos-sub" id="sosStatusText">OFF</span>
+      </button>
+
+      <div class="btn-grid">
+        <button type="button" class="act-btn btn-sms" id="sendSmsAllBtn">📩 అందరికీ లొకేషన్ SMS పంపండి</button>
+        <button type="button" class="act-btn btn-loc" id="getLocBtn">📍 లొకేషన్ తీసుకోండి</button>
+        <button type="button" class="act-btn btn-add" id="focusNameBtn">+ కాంటాక్ట్ యాడ్</button>
+      </div>
+
+      <div class="loc-text" id="locBox">లొకేషన్: ఇంకా తీసుకోలేదు</div>
+    </div>
+
+    <div class="card">
+      <h2>ఎమర్జెన్సీ కాంటాక్ట్స్</h2>
+      <input type="text" id="contactNameInput" placeholder="పేరు (ఉదా: అమ్మ, నాన్న)" />
+      <input type="tel" id="contactPhoneInput" placeholder="ఫోన్ నంబర్ (ఉదా: 9876543210)" />
+      <button type="button" class="save-btn" id="saveContactBtn">కాంటాక్ట్ సేవ్ చేయండి</button>
+      <div id="contactsContainer"></div>
+    </div>
+  </div>
+
+  <div class="status-msg" id="toastEl"></div>
+
+  <script>
+    var currentLat = null;
+    var currentLng = null;
+    var isSirenPlaying = false;
+    var audioContext = null;
+    var oscA = null;
+    var oscB = null;
+    var gainA = null;
+    var sirenInterval = null;
+
+    function notifyUser(text) {
+      var el = document.getElementById("toastEl");
+      if (!el) return;
+      el.textContent = text;
+      el.style.display = "block";
+      setTimeout(function () {
+        el.style.display = "none";
+      }, 3000);
+    }
+
+    function readContacts() {
+      try {
+        var raw = localStorage.getItem("onlyAlertContactsV1");
+        var list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function writeContacts(list) {
+      try {
+        localStorage.setItem("onlyAlertContactsV1", JSON.stringify(list));
+      } catch (err) {}
+    }
+
+    function drawContacts() {
+      var box = document.getElementById("contactsContainer");
+      if (!box) return;
+      var list = readContacts();
+      if (list.length === 0) {
+        box.innerHTML = '<div style="margin-top:10px; font-size:12px; color:#c4b5c6;">ఇంకా నంబర్లు సేవ్ చేయలేదు.</div>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        html += '<div class="c-row">' +
+          '<div><b>' + item.name + '</b><br><span style="color:#c4b5c6;">' + item.phone + '</span></div>' +
+          '<button type="button" class="del-btn" data-index="' + i + '">డిలీట్</button>' +
+          '</div>';
+      }
+      box.innerHTML = html;
+
+      var delButtons = box.querySelectorAll(".del-btn");
+      for (var j = 0; j < delButtons.length; j++) {
+        delButtons[j].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-index"), 10);
+          var updated = readContacts();
+          updated.splice(idx, 1);
+          writeContacts(updated);
+          drawContacts();
+          notifyUser("కాంటాక్ట్ తొలగించబడింది");
+        });
+      }
+    }
+
+    function startSiren() {
+      try {
+        stopSiren();
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        audioContext = new AudioCtx();
+        oscA = audioContext.createOscillator();
+        oscB = audioContext.createOscillator();
+        gainA = audioContext.createGain();
+        oscA.type = "sawtooth";
+        oscB.type = "square";
+        gainA.gain.value = 0.25;
+        oscA.frequency.value = 650;
+        oscB.frequency.value = 900;
+        oscA.connect(gainA);
+        oscB.connect(gainA);
+        gainA.connect(audioContext.destination);
+        oscA.start();
+        oscB.start();
+
+        var toggleTone = false;
+        sirenInterval = setInterval(function () {
+          if (!oscA || !oscB) return;
+          toggleTone = !toggleTone;
+          oscA.frequency.value = toggleTone ? 1150 : 620;
+          oscB.frequency.value = toggleTone ? 850 : 480;
+        }, 280);
+      } catch (err) {}
+    }
+
+    function stopSiren() {
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+      }
+      if (oscA) {
+        try { oscA.stop(); } catch (err) {}
+        oscA = null;
+      }
+      if (oscB) {
+        try { oscB.stop(); } catch (err) {}
+        oscB = null;
+      }
+      if (audioContext) {
+        try { audioContext.close(); } catch (err) {}
+        audioContext = null;
+      }
+    }
+
+    function toggleSos() {
+      var btn = document.getElementById("sosMainBtn");
+      var st = document.getElementById("sosStatusText");
+      if (!isSirenPlaying) {
+        startSiren();
+        isSirenPlaying = true;
+        if (btn) btn.classList.add("on");
+        if (st) st.textContent = "ON";
+        notifyUser("🚨 SOS సైరన్ ఆన్ అయింది!");
+      } else {
+        stopSiren();
+        isSirenPlaying = false;
+        if (btn) btn.classList.remove("on");
+        if (st) st.textContent = "OFF";
+        notifyUser("సైరన్ ఆగింది");
+      }
+    }
+
+    function fetchLocation() {
+      var locEl = document.getElementById("locBox");
+      if (!navigator.geolocation) {
+        if (locEl) locEl.textContent = "లొకేషన్: ఈ డివైజ్‌లో GPS సపోర్ట్ లేదు";
+        return;
+      }
+      if (locEl) locEl.textContent = "లొకేషన్ తీసుకుంటోంది...";
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          currentLat = pos.coords.latitude.toFixed(6);
+          currentLng = pos.coords.longitude.toFixed(6);
+          if (locEl) {
+            locEl.textContent = "లొకేషన్: " + currentLat + ", " + currentLng;
+          }
+          notifyUser("📍 లొకేషన్ దొరికింది");
+        },
+        function () {
+          if (locEl) locEl.textContent = "లొకేషన్: పర్మిషన్ ఇవ్వండి లేదా GPS ఆన్ చేయండి";
+          notifyUser("లొకేషన్ తీసుకోలేకపోయాం");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function sendSmsToContacts(prefixText) {
+      var list = readContacts();
+      if (list.length === 0) {
+        notifyUser("ముందుగా కాంటాక్ట్ నంబర్ సేవ్ చేయండి");
+        return;
+      }
+      var numbers = [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].phone) {
+          numbers.push(list[i].phone.trim());
+        }
+      }
+      if (numbers.length === 0) {
+        notifyUser("సరైన ఫోన్ నంబర్ లేదు");
+        return;
+      }
+      var mapLink = (currentLat && currentLng)
+        ? " https://maps.google.com/?q=" + currentLat + "," + currentLng
+        : "";
+      var fullBody = encodeURIComponent(prefixText + mapLink);
+      window.location.href = "sms:" + numbers.join(",") + "?body=" + fullBody;
+    }
+
+    document.getElementById("sosMainBtn").addEventListener("click", toggleSos);
+    document.getElementById("getLocBtn").addEventListener("click", fetchLocation);
+    document.getElementById("focusNameBtn").addEventListener("click", function () {
+      var inp = document.getElementById("contactNameInput");
+      if (inp) inp.focus();
+    });
+
+    document.getElementById("saveContactBtn").addEventListener("click", function () {
+      var nameEl = document.getElementById("contactNameInput");
+      var phoneEl = document.getElementById("contactPhoneInput");
+      var nameVal = nameEl ? nameEl.value.trim() : "";
+      var phoneVal = phoneEl ? phoneEl.value.trim() : "";
+      if (!phoneVal) {
+        notifyUser("ఫోన్ నంబర్ ఎంటర్ చేయండి");
+        return;
+      }
+      var list = readContacts();
+      list.push({
+        name: nameVal || "Emergency Contact",
+        phone: phoneVal
+      });
+      writeContacts(list);
+      if (nameEl) nameEl.value = "";
+      if (phoneEl) phoneEl.value = "";
+      drawContacts();
+      notifyUser("✅ కాంటాక్ట్ సేవ్ అయింది");
+    });
+
+    document.getElementById("sendSmsAllBtn").addEventListener("click", function () {
+      sendSmsToContacts("EMERGENCY! నాకు సహాయం కావాలి. ఇది Only Alert అలర్ట్.");
+    });
+
+    document.getElementById("safeTopBtn").addEventListener("click", function () {
+      sendSmsToContacts("నేను సేఫ్‌గా ఉన్నాను (I am Safe).");
+    });
+
+    drawContacts();
+  </script>
+</body>
+</html>
 
